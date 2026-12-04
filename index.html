@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090c0a">
+  <title>Disposable Hits, Global Sounds: Music Under Platform | Team byte-me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add("js");</script>
+  <style>
+    /* ------------------------------------------------------------------
+       Tokens
+       ------------------------------------------------------------------ */
+    :root {
+      --bg: #090c0a;
+      --surface: #121212;
+      --card: #181818;
+      --line: #262a27;
+      --line-soft: #1d201e;
+      --text: #ecece9;
+      --zinc: #a1a1aa;
+      --muted: #71717a;
+      --green: #1DB954;
+      --green-hi: #1ed760;
+      --display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --measure: 68ch;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; background: var(--bg); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--zinc);
+      font-family: var(--sans);
+      font-size: 16.5px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--text); text-decoration-color: rgba(30,215,96,.55); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    a:hover { color: var(--green-hi); }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--green-hi); outline-offset: 3px; }
+    strong { color: var(--text); font-weight: 600; }
+    em { color: var(--text); }
+    code { font-family: var(--mono); font-size: .86em; color: var(--text); background: var(--card); border: 1px solid var(--line); padding: 1px 6px; border-radius: 3px; }
+    ::selection { background: rgba(30,215,96,.28); color: #fff; }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+
+    /* ------------------------------------------------------------------
+       Top bar
+       ------------------------------------------------------------------ */
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(9,12,10,.96); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 1040px; margin: 0 auto; padding: 0 28px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text); text-decoration: none; white-space: nowrap; }
+    .brand i { font-style: normal; color: var(--green); }
+    .topnav { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+    .topnav::-webkit-scrollbar { display: none; }
+    .topnav a { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--zinc); text-decoration: none; white-space: nowrap; padding: 4px 0; border-bottom: 1px solid transparent; }
+    .topnav a:hover { color: var(--text); border-bottom-color: var(--green); }
+
+    /* ------------------------------------------------------------------
+       Header / hero
+       ------------------------------------------------------------------ */
+    header { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 56px; align-items: center; padding: 84px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: 22px; }
+    h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.3rem, 5.2vw, 3.9rem); line-height: 1.04; letter-spacing: -.028em; color: var(--text); margin: 0 0 26px; max-width: 16ch; text-wrap: balance; }
+    h1 span { color: var(--green); }
+    .subtitle { font-size: 1.08rem; line-height: 1.65; max-width: 58ch; margin: 0 0 34px; color: var(--zinc); }
+    .byline { font-family: var(--mono); font-size: 12px; line-height: 1.9; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; max-width: 60ch; }
+    .byline strong { color: var(--text); font-weight: 500; }
+
+    /* Vinyl */
+    .vinyl-wrap { justify-self: end; width: 100%; max-width: 260px; }
+    .vinyl { display: block; width: 100%; height: auto; overflow: visible; }
+    .vinyl .record-spin { transform-origin: 85px 85px; animation: vinyl-spin 9s linear infinite; }
+    .vinyl .tonearm { transform-origin: 205px 26px; animation: arm-drop 2.4s cubic-bezier(.3,.7,.2,1) .5s both, arm-sway 7s ease-in-out 3s infinite; }
+    @keyframes vinyl-spin { to { transform: rotate(360deg); } }
+    @keyframes arm-drop { from { transform: rotate(-9deg); } to { transform: rotate(0deg); } }
+    @keyframes arm-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(.7deg); } }
+    .vinyl-cap { margin-top: 14px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: right; }
+
+    /* ------------------------------------------------------------------
+       Thesis + KPIs
+       ------------------------------------------------------------------ */
+    .thesis-box { margin: 64px 0 0; padding: 4px 0 4px 26px; border-left: 2px solid var(--green); max-width: 78ch; }
+    .thesis-box .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+    .thesis-box p { font-family: var(--display); font-weight: 500; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.5; letter-spacing: -.008em; color: var(--text); margin: 0; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); margin: 56px 0 0; border: 1px solid var(--line); background: var(--line); gap: 1px; }
+    .kpi-card { background: var(--surface); padding: 26px 22px 24px; }
+    .kpi-num { font-family: var(--mono); font-weight: 500; font-size: clamp(1.15rem, 2.1vw, 1.5rem); letter-spacing: -.02em; line-height: 1.2; margin-bottom: 12px; color: var(--text); }
+    .kpi-num.accent-green, .kpi-num.accent-vermilion { color: var(--green-hi); }
+    .kpi-desc { font-size: 13.5px; line-height: 1.55; color: var(--zinc); }
+
+    /* ------------------------------------------------------------------
+       Outline
+       ------------------------------------------------------------------ */
+    .outline-card { margin: 96px 0 0; }
+    .outline-card h2, .act h2 { font-family: var(--display); font-weight: 700; letter-spacing: -.022em; color: var(--text); text-wrap: balance; }
+    .outline-card h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; margin: 0 0 16px; }
+    .outline-intro { max-width: var(--measure); margin: 0 0 34px; }
+    .outline-steps { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .outline-step { padding: 24px 24px 26px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+    .step-tag { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .outline-step h3 { font-family: var(--display); font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; margin: 0 0 10px; line-height: 1.3; }
+    .outline-step h3 a { text-decoration: none; }
+    .outline-step h3 a:hover { color: var(--green-hi); }
+    .outline-step p { margin: 0; font-size: 14px; line-height: 1.6; }
+
+    /* ------------------------------------------------------------------
+       Acts
+       ------------------------------------------------------------------ */
+    .act { margin-top: 112px; padding-top: 28px; border-top: 1px solid var(--line); }
+    .act-kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: 18px; }
+    .act h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.1; margin: 0 0 26px; max-width: 24ch; }
+    .act > p { max-width: var(--measure); margin: 0 0 28px; }
+
+    /* Figures */
+    .story-fig { margin: 44px 0 48px; padding: 0; }
+    .fig-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 0 12px; flex-wrap: wrap; }
+    .fig-badge { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+    .fig-badge::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 10px; background: var(--muted); border-radius: 50%; vertical-align: 1px; }
+    .fig-badge.interactive::before, .fig-badge.advanced::before { background: var(--green-hi); }
+    .fig-link { font-family: var(--mono); font-size: 11.5px; color: var(--zinc); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+    .fig-link:hover { color: var(--green-hi); border-bottom-color: var(--green-hi); }
+
+    /* Raster plates: the PNGs are light-background charts, so they sit on a paper-toned plate */
+    .story-fig > img { display: block; width: 100%; height: auto; background: #f3f3f0; padding: 14px; border: 1px solid var(--line); border-radius: 2px; }
+
+    .takeaway { margin: 18px 0 0; padding: 0; font-size: 15px; line-height: 1.65; color: var(--text); max-width: 78ch; }
+    .takeaway::first-line { color: var(--text); }
+    .note { margin: 12px 0 0; font-size: 14px; line-height: 1.65; color: var(--zinc); max-width: 78ch; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+
+    /* Interactive map */
+    .map-title-block { margin: 6px 0 16px; }
+    .map-title { font-family: var(--display); font-weight: 600; font-size: 1.25rem; line-height: 1.3; letter-spacing: -.012em; color: var(--text); max-width: 46ch; }
+    .map-subtitle { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.6; }
+    .map-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+    .map-metric-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .map-btn { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; color: var(--zinc); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
+    .map-btn:hover { color: var(--text); border-color: #3a3f3b; }
+    .map-btn.active { color: #07110a; background: var(--green); border-color: var(--green); font-weight: 500; }
+    .map-btn.reset { color: var(--muted); }
+    .interactive-frame { width: 100%; min-height: 490px; background: #0d100e; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+
+    /* Callout */
+    .insight-callout { margin: 48px 0 0; padding: 26px 28px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--green); font-size: 15px; line-height: 1.7; max-width: 84ch; }
+
+    /* Limitations */
+    .limitations-grid { display: grid; grid-template-columns: repeat(2, 1fr); margin-top: 48px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .limit-item { padding: 24px 24px 26px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+    .limit-item h3 { font-family: var(--display); font-size: 1.02rem; font-weight: 600; color: var(--text); margin: 0 0 10px; letter-spacing: -.005em; }
+    .limit-item p { margin: 0; font-size: 14px; line-height: 1.65; }
+
+    /* Footer */
+    footer { margin-top: 120px; padding: 48px 0 72px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.75; }
+    .foot-grid { display: grid; grid-template-columns: 1.2fr 1fr 1.4fr; gap: 40px; margin-bottom: 36px; }
+    .foot-grid h4 { font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin: 0 0 12px; }
+    .foot-grid p, .foot-grid ul { margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12.5px; line-height: 1.9; color: var(--zinc); }
+    .foot-data { padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); max-width: 92ch; }
+
+    /* ------------------------------------------------------------------
+       Scroll reveal (content stays visible unless JS is running)
+       ------------------------------------------------------------------ */
+    .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s cubic-bezier(.2,.6,.2,1), transform .7s cubic-bezier(.2,.6,.2,1); transition-delay: var(--d, 0ms); }
+    .js .reveal.is-visible { opacity: 1; transform: none; }
+
+    /* ------------------------------------------------------------------
+       Responsive
+       ------------------------------------------------------------------ */
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; gap: 36px; padding: 56px 0 48px; }
+      .vinyl-wrap { justify-self: start; max-width: 200px; order: -1; }
+      .vinyl-cap { text-align: left; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .outline-steps, .limitations-grid { grid-template-columns: 1fr; }
+      .foot-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 560px) {
+      .container, .topbar-inner { padding: 0 18px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .brand { display: none; }
+      .act { margin-top: 80px; }
+      .story-fig > img { padding: 8px; }
+    }
+
+    /* ------------------------------------------------------------------
+       Reduced motion
+       ------------------------------------------------------------------ */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .vinyl .record-spin, .vinyl .tonearm { animation: none; }
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .map-btn { transition: none; }
+    }
+  </style>
+  <script src="https://cdn.plot.ly/plotly-4.1.1.min.js" charset="utf-8"></script>
+  <script>
+    if (!window.Plotly) {
+      document.write('<script src="visuals/plotly-4.1.1.min.js" charset="utf-8"><\/script>');
+    }
+  </script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">byte-me <i>/</i> IE 421</a>
+    <nav class="topnav" aria-label="Page sections">
+      <a href="#story-outline">Outline</a>
+      <a href="#act-1">Act I</a>
+      <a href="#act-2">Act II</a>
+      <a href="#act-3">Act III</a>
+      <a href="#synthesis">Synthesis</a>
+      <a href="#data">Data</a>
+    </nav>
+  </div>
+</div>
+
+<main class="container" id="top">
+
+  <header>
+    <div class="hero-copy">
+      <div class="eyebrow reveal">IE 421 Term Project · Milestone 3 Full Draft</div>
+      <h1 class="reveal" style="--d:60ms">Disposable Hits, Global Sounds: Music Under Platform</h1>
+      <p class="subtitle reveal" style="--d:120ms">
+        Sixty-three years of Billboard Hot 100 rankings (1958–2021) and 2.11 million daily Spotify Top-50 entries across 72 countries (2023–2025) reveal that streaming neither killed the enduring hit nor flattened the world into a single playlist. Instead, it polarized both chart longevity and global reach.
+      </p>
+      <div class="byline reveal" style="--d:180ms">
+        <strong>Team byte-me</strong> · Theme T4: Culture by the Numbers ·
+        Aleyna Cingiler (123203093) · Meryem Öncü (125203106) · Hakan Yıldırım (122203040) · Abdüssamet Tutal (123203085)
+      </div>
+    </div>
+
+    <div class="vinyl-wrap reveal" style="--d:200ms">
+      <!-- Spinning record with Spotify-style mark and a tonearm poised near the edge -->
+      <svg class="vinyl" viewBox="0 0 230 170" role="img" aria-label="A vinyl record spinning under a tonearm, with a Spotify-style logo mark on its label">
+        <defs>
+          <radialGradient id="vinyl-body" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#1a1a1a"/>
+            <stop offset="1" stop-color="#0a0a0a"/>
+          </radialGradient>
+          <linearGradient id="vinyl-sheen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".09"/>
+            <stop offset=".35" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".65" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#fff" stop-opacity=".05"/>
+          </linearGradient>
+        </defs>
+
+        <!-- soft contact shadow -->
+        <circle cx="87" cy="89" r="78" fill="#000" opacity=".45"/>
+
+        <!-- record (rotates) -->
+        <g class="record-spin">
+          <circle cx="85" cy="85" r="78" fill="url(#vinyl-body)" stroke="#2a2d2b" stroke-width="1"/>
+          <g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width=".6">
+            <circle cx="85" cy="85" r="72"/>
+            <circle cx="85" cy="85" r="67"/>
+            <circle cx="85" cy="85" r="62"/>
+            <circle cx="85" cy="85" r="57"/>
+            <circle cx="85" cy="85" r="52"/>
+            <circle cx="85" cy="85" r="47"/>
+            <circle cx="85" cy="85" r="42"/>
+          </g>
+          <!-- track gaps -->
+          <g fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8">
+            <circle cx="85" cy="85" r="64.5"/>
+            <circle cx="85" cy="85" r="49.5"/>
+          </g>
+          <!-- label -->
+          <circle cx="85" cy="85" r="30" fill="#1DB954"/>
+          <circle cx="85" cy="85" r="30" fill="none" stroke="#090c0a" stroke-opacity=".35" stroke-width="1"/>
+          <!-- Spotify-style mark: three sound arcs -->
+          <g fill="none" stroke="#090c0a" stroke-linecap="round">
+            <path d="M70.5 76.5 Q85 71.5 99.5 78" stroke-width="4"/>
+            <path d="M72.5 85.5 Q85 81.5 97 87" stroke-width="3.3"/>
+            <path d="M74.5 93.5 Q85 90.5 94.5 95" stroke-width="2.6"/>
+          </g>
+          <!-- spindle -->
+          <circle cx="85" cy="85" r="2.6" fill="#090c0a"/>
+        </g>
+
+        <!-- static highlight so the spin reads as a glossy surface -->
+        <circle cx="85" cy="85" r="78" fill="url(#vinyl-sheen)"/>
+
+        <!-- tonearm -->
+        <g class="tonearm">
+          <circle cx="205" cy="26" r="11" fill="#181818" stroke="#3a3f3b" stroke-width="1"/>
+          <circle cx="205" cy="26" r="3.2" fill="#71717a"/>
+          <path d="M205 26 L161 71" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M205 26 L161 71" fill="none" stroke="#ecece9" stroke-opacity=".35" stroke-width=".8" stroke-linecap="round"/>
+          <g transform="rotate(-42 160 72)">
+            <rect x="154" y="68" width="13" height="7" rx="1.2" fill="#1DB954"/>
+          </g>
+          <path d="M157 76 L155.2 79.5" stroke="#ecece9" stroke-width="1.1" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="vinyl-cap">Side A · 33⅓ rpm</div>
+    </div>
+  </header>
+
+  <div class="thesis-box reveal">
+    <div class="label">Core Finding in One Sentence</div>
+    <p>
+      On the Billboard Hot 100 (1958–2020), the median song lifespan climbed from 7 weeks in the 1960s to 20 weeks in 2001 before plunging 90% to 2 weeks in 2020, not because mega-hits died (Top-10 hits now last a median of 28 weeks), but because streaming "album bombs" flooded the lower chart while Spotify listening split into regional blocs (6.4% mean country overlap) and winner-take-all global smashes that last 13× longer than local tracks.
+    </p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card reveal">
+      <div class="kpi-num accent-blue">20w → 2w</div>
+      <div class="kpi-desc">Collapse in overall Billboard Hot 100 median lifespan from 2001 to 2020 (<em>n</em> = 29,134 songs).</div>
+    </div>
+    <div class="kpi-card reveal" style="--d:80ms">
+      <div class="kpi-num accent-vermilion">28 weeks</div>
+      <div class="kpi-desc">Median lifespan of 2015–2020 Top-10 hits. Top hits grew <em>more</em> durable as album drops flooded ranks 51–100.</div>
+    </div>
+    <div class="kpi-card reveal" style="--d:160ms">
+      <div class="kpi-num accent-blue">6.4% vs. 97.4%</div>
+      <div class="kpi-desc">Mean pairwise overlap across 72 Spotify markets is just 6.4%; in Türkiye, 97.4% of charting songs are local-only.</div>
+    </div>
+    <div class="kpi-card reveal" style="--d:240ms">
+      <div class="kpi-num accent-green">91.5d vs. 7.0d</div>
+      <div class="kpi-desc">Tracks charting in 40+ countries last 13× longer globally (and 4.5× longer inside each market) than 1-country songs.</div>
+    </div>
+  </div>
+
+  <!-- STORY OUTLINE (M3 Deliverable) -->
+  <nav class="outline-card" id="story-outline" aria-label="Story Outline">
+    <h2 class="reveal">Story Outline &amp; Visual Architecture</h2>
+    <p class="outline-intro reveal">
+      Our narrative follows a four-stage empirical arc that tests two popular claims about streaming platforms: that they made hits disposable and that they homogenized national tastes. It draws on four static figures, one interactive explorer, and one high-density clustering graphic.
+    </p>
+    <div class="outline-steps">
+      <div class="outline-step reveal">
+        <div class="step-tag">Act I · Question 1</div>
+        <h3><a href="#act-1">1. The Illusion of Disposability</a></h3>
+        <p><strong>Static Figs 1, 2 &amp; 3:</strong> Why median Hot 100 longevity fell from 20 weeks (2001) to 2 weeks (2020), separating Billboard's 20-week recurrent rule and superstar "album bombs" (51.5% of 2020 debuts) from durable Top-10 hits (28 weeks).</p>
+      </div>
+      <div class="outline-step reveal" style="--d:70ms">
+        <div class="step-tag">Act II · Question 2</div>
+        <h3><a href="#act-2">2. Regional Blocs &amp; Local Islands</a></h3>
+        <p><strong>Interactive Fig 5 &amp; Advanced Fig 6:</strong> Mapping 72 national Spotify charts over 87 weeks reveals tight Anglophone and Hispanic blocs alongside autonomous domestic scenes led by Türkiye (97.4% local), Nigeria (95.3%), and Japan (81.3%).</p>
+      </div>
+      <div class="outline-step reveal">
+        <div class="step-tag">Act III · Question 3</div>
+        <h3><a href="#act-3">3. Winner-Take-All Global Scale</a></h3>
+        <p><strong>Static Fig 4:</strong> Evaluating 22,643 Spotify tracks shows 78.3% never cross a single border (median 7 days), while the 0.4% reaching 40+ markets stay 91.5 days globally, 31.2 days per country, and hit #1.</p>
+      </div>
+      <div class="outline-step reveal" style="--d:70ms">
+        <div class="step-tag">Resolution · Caveats</div>
+        <h3><a href="#synthesis">4. Synthesis &amp; Integrity</a></h3>
+        <p><strong>So What &amp; Limitations:</strong> Connecting chart polarization to algorithmic curation, cross-decade evergreen survival (473 matched hits), non-overlapping source windows, and censoring rules.</p>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ACT I: QUESTION 1 -->
+  <section class="act" id="act-1">
+    <div class="act-kicker reveal">Act I · Research Question 1 (Billboard Hot 100, 1958–2021)</div>
+    <h2 class="reveal">Are Hit Songs Becoming Disposable, or Did Streaming Polarize the Chart?</h2>
+    <p class="reveal">
+      To test whether popular songs burn out faster over time, we reconstructed complete chart runs for <strong>29,681 unique songs</strong> across <strong>330,074 weekly Billboard Hot 100 entries</strong> from August 1958 to November 2021, excluding 2021 debuts (<em>n</em> = 29,134 retained) so ongoing runs at the end of the file are not artificially cut short. At first glance, the aggregate trend looks like an unmistakable collapse in listener attention.
+    </p>
+
+    <figure class="story-fig reveal" id="fig-1">
+      <div class="fig-header">
+        <span class="fig-badge">Static Figure 1 · Historical Trend</span>
+        <a class="fig-link" href="visuals/fig1_lifespan_trend.png" target="_blank" rel="noopener">Open PNG ↗</a>
+      </div>
+      <img src="visuals/fig1_lifespan_trend.png" alt="Line chart of annual median weeks on the Billboard Hot 100 from 1958 to 2020 with interquartile shaded band, peaking at 20 weeks in 2001 and dropping to 2 weeks in 2020.">
+      <figcaption class="takeaway">
+        Takeaway: The typical Hot 100 song's lifespan nearly tripled from 7 weeks in the 1960s to a peak of 20 weeks in 2001, then plunged 90% to a median of just 2 weeks by 2020.
+      </figcaption>
+      <p class="note">
+        Notice the flat upper edge of the interquartile band at exactly 20 weeks starting in 1991: when Billboard adopted Nielsen SoundScan electronic tracking, it also enforced its <strong>20-week recurrent rule</strong>, automatically removing songs falling below rank #50 (later #25) after 20 weeks.
+      </p>
+    </figure>
+
+    <p class="reveal">
+      Comparing the full distribution of song lifespans between the CD/radio peak (<strong>1990–2004</strong>) and the on-demand streaming era (<strong>2015–2020</strong>) shows how dramatically chart turnover shifted toward ultra-brief appearances, while exposing the mechanical fingerprint of Billboard's recurrent rule at week 20.
+    </p>
+
+    <figure class="story-fig reveal" id="fig-2">
+      <div class="fig-header">
+        <span class="fig-badge">Static Figure 2 · Era Distribution</span>
+        <a class="fig-link" href="visuals/fig2_lifespan_distribution.png" target="_blank" rel="noopener">Open PNG ↗</a>
+      </div>
+      <img src="visuals/fig2_lifespan_distribution.png" alt="Step histogram comparing Billboard Hot 100 total weeks for 1990-2004 debuts versus 2015-2020 debuts.">
+      <figcaption class="takeaway">
+        Takeaway: Only 3% of 1990–2004 debuts (n = 4,940) exited the Hot 100 within two weeks, compared with 43% of 2015–2020 debuts (n = 3,042), where nearly one in three songs (32%) lasted a single week.
+      </figcaption>
+      <p class="note">
+        In 1990–2004, physical single release gates kept brief entries rare, while 23% of all charting songs piled up at week 20 due to recurrent removal. In 2015–2020, the mass shifted sharply to weeks 1–2.
+      </p>
+    </figure>
+
+    <p class="reveal">
+      <strong>Why did one-week runs explode after 2014?</strong> In Milestone 2, we hypothesized that streaming-era album releases (where every track on a blockbuster album counts individually toward the Hot 100 during release week) might be dragging down the overall median even if true hit singles remained durable. Stratifying songs by peak chart tier and flagging simultaneous multi-track debuts (<strong>"album bombs"</strong>, defined as three or more songs by the same lead artist debuting in the same week) confirms that hypothesis decisively.
+    </p>
+
+    <figure class="story-fig reveal" id="fig-3">
+      <div class="fig-header">
+        <span class="fig-badge">Static Figure 3 · Mechanism &amp; Polarization</span>
+        <a class="fig-link" href="visuals/fig3_polarization_album_bombs.png" target="_blank" rel="noopener">Open PNG ↗</a>
+      </div>
+      <img src="visuals/fig3_polarization_album_bombs.png" alt="Two-panel chart: Panel A shows 3-year rolling median weeks for Top-10 hits rising to 28 weeks while ranks 51-100 collapse to 1 week; Panel B shows multi-track album-bomb share rising from 0% in 1990-2004 to 51.5% in 2020.">
+      <figcaption class="takeaway">
+        Takeaway: Streaming did not shorten the biggest hits. Top-10 songs lasted a median of 28 weeks in 2015–2020 (up from 23 weeks in 1990–2004 and 16 weeks pre-1990), while lower-half entries (ranks 51–100) collapsed to 1 week as multi-track album drops surged from 0% to 51.5% of all debuts in 2020.
+      </figcaption>
+      <p class="note">
+        During 2015–2020, 33.8% of all Hot 100 debuts (1,028 songs, such as Drake debuting 19 tracks on 2018-07-14 or Taylor Swift debuting 15 tracks on 2020-08-08) arrived in simultaneous album drops with a median lifespan of <strong>1.0 week</strong>, whereas standalone debuts still lasted a median of <strong>11.0 weeks</strong>.
+      </p>
+    </figure>
+  </section>
+
+  <!-- ACT II: QUESTION 2 -->
+  <section class="act" id="act-2">
+    <div class="act-kicker reveal">Act II · Research Question 2 (Spotify Top 50 Across 72 Markets, 2023–2025)</div>
+    <h2 class="reveal">Global Sounds or Local Islands? Mapping Musical Taste Across 72 Countries</h2>
+    <p class="reveal">
+      If algorithmic playlists keep major hits alive for months, do they also push listeners in every country toward the exact same global catalog? Using <strong>2,110,316 daily Top-50 observations</strong> across <strong>72 national markets plus the Global chart</strong> (87 weekly snapshots from October 2023 to June 2025; 312,679 country-week-track records), we measured weekly <strong>Jaccard set similarity</strong> between each country's Top 50 and both the Global Top 50 and every other country.
+    </p>
+
+    <figure class="story-fig reveal" id="fig-5">
+      <div class="fig-header">
+        <span class="fig-badge interactive">Interactive Figure · World Divergence Explorer</span>
+        <a class="fig-link" href="visuals/fig5_interactive_global_map.html" target="_blank" rel="noopener">Open full-screen interactive map ↗</a>
+      </div>
+      <div class="map-title-block">
+        <div class="map-title">Anglophone and Latin markets mirror the Global Top 50, while Türkiye, Nigeria and Japan listen locally</div>
+        <p class="map-subtitle" id="fig5-subtitle">Metric: Weekly Jaccard overlap with Spotify Global Top 50 (CA &amp; GB: 41.0% vs. Türkiye &amp; Nigeria: 0.4%)</p>
+      </div>
+      <div class="map-controls" role="toolbar" aria-label="Map metric and view controls">
+        <div class="map-metric-group">
+          <button type="button" class="map-btn active" data-metric="0" aria-pressed="true">Global Top-50 Overlap (%)</button>
+          <button type="button" class="map-btn" data-metric="1" aria-pressed="false">1-Country Domestic Share (%)</button>
+          <button type="button" class="map-btn" data-metric="2" aria-pressed="false">Mean World Similarity (%)</button>
+        </div>
+        <button type="button" class="map-btn reset" id="fig5-reset">Reset Map View</button>
+      </div>
+      <div id="fig5-map" class="interactive-frame" role="region" aria-label="Interactive world choropleth map of Spotify chart similarity and domestic music share across 72 countries"></div>
+      <figcaption class="takeaway">
+        Takeaway: Anglophone markets mirror over 40% of Spotify's Global Top 50 (Canada 41.0%, UK 41.0%, US 40.2%), whereas Türkiye (0.4% global overlap; 97.4% single-country domestic songs), Nigeria (95.3%), Greece (95.0%), Egypt (92.8%), and Japan (81.3%) operate as self-sustaining local music ecosystems.
+      </figcaption>
+      <p class="note">
+        <strong>How to explore:</strong> Click the three metric buttons above the map to toggle between <em>Global Top-50 Overlap (%)</em>, <em>1-Country Domestic Share (%)</em>, and <em>Mean World Similarity (%)</em>; hover (or tap on touch screens) any country for its closest musical twin and #1 longest-charting track, or click <em>Reset Map View</em> after zooming. Grey countries are not among the 72 national feeds in the Kaggle Spotify dataset.
+      </p>
+    </figure>
+
+    <p class="reveal">
+      Looking only at overlap with the Global Top 50 misses a crucial structural reality: Spotify's "Global" chart is heavily weighted toward North American, European, and Latin streaming volume. To uncover the true geometry of global taste without privileging any single benchmark, our advanced visualization applies <strong>optimal-leaf-ordered average-linkage hierarchical clustering</strong> to all <strong>2,556 pairwise country combinations</strong> and aligns the resulting 72×72 similarity matrix with each market's domestic-only track share.
+    </p>
+
+    <figure class="story-fig reveal" id="fig-6">
+      <div class="fig-header">
+        <span class="fig-badge advanced">Advanced Figure · Hierarchical Clustermap &amp; Domestic Strip</span>
+        <a class="fig-link" href="visuals/fig6_advanced_taste_clustermap.png" target="_blank" rel="noopener">Open high-res PNG ↗</a>
+      </div>
+      <img src="visuals/fig6_advanced_taste_clustermap.png" alt="Hierarchically clustered 72x72 Jaccard similarity heatmap with top dendrogram and right-hand horizontal bar chart of single-country domestic track share.">
+      <figcaption class="takeaway">
+        Takeaway: Across all 2,556 country pairs, mean weekly chart overlap is just 6.4%, clustering listeners into regional linguistic blocs (Hispanic Americas up to 68.8%; Anglophone &amp; N./W. Europe up to 62.7%) rather than a single global monoculture.
+      </figcaption>
+      <p class="note">
+        The aligned right-hand bar panel reveals an exact structural trade-off: countries embedded in cross-border language blocs import most of their Top 50 (only 0.4%–2.0% single-country tracks in CA, GB, AU, US), whereas linguistically or culturally distinct markets at the outer branches of the dendrogram listen almost exclusively to domestic artists, led by <strong>Türkiye (97.4% single-country tracks; 0.31% mean world overlap)</strong> and <strong>Nigeria (95.3%; 0.21% mean world overlap)</strong>.
+      </p>
+    </figure>
+  </section>
+
+  <!-- ACT III: QUESTION 3 -->
+  <section class="act" id="act-3">
+    <div class="act-kicker reveal">Act III · Research Question 3 (Multi-Country Scale &amp; Track Durability)</div>
+    <h2 class="reveal">Winner-Take-All Globalization: How Multi-Country Presence Shapes Longevity</h2>
+    <p class="reveal">
+      If most streaming markets remain strongly regional or local, what happens to the select tracks that successfully cross dozens of national borders? Examining <strong>22,643 non-censored Spotify tracks</strong> (excluding global-only rows and tracks first seen within 60 days of the dataset's 2025-06-11 end date), we evaluated both <strong>total active chart days</strong> and <strong>median days spent inside each individual country</strong>, ruling out the possibility that multi-country tracks merely look longer-lived because of staggered international release dates.
+    </p>
+
+    <figure class="story-fig reveal" id="fig-4">
+      <div class="fig-header">
+        <span class="fig-badge">Static Figure 4 · Global Reach vs. Durability</span>
+        <a class="fig-link" href="visuals/fig4_global_reach_longevity.png" target="_blank" rel="noopener">Open PNG ↗</a>
+      </div>
+      <img src="visuals/fig4_global_reach_longevity.png" alt="Two-panel horizontal bar chart comparing median global chart days, within-country days, Top-10 peak share, and 90-day survival across five geographic reach tiers on Spotify.">
+      <figcaption class="takeaway">
+        Takeaway: Nearly four in five charting Spotify tracks (78.3%; n = 17,734) never leave a single country and last a median of 7 days, whereas the elite 0.4% reaching 40–72 countries (n = 86) last 91.5 days globally (13× longer), stay 31.2 days inside each market (4.5× longer), and reach a median peak rank of #1 (98.8% Top 10).
+      </figcaption>
+      <p class="note">
+        Restricting the sample strictly to contemporary 2023–2025 releases (<em>n</em> = 18,197) yields the same 12× jump (8.0 days for 1-country tracks vs. 96.0 days for 40–72 country smashes such as <em>Die With A Smile</em> and <em>APT.</em>), confirming that catalog evergreens do not drive the result.
+      </p>
+    </figure>
+
+    <div class="insight-callout reveal">
+      <strong>Cross-Decade Endurance Audit (Billboard 1958–2021 × Spotify 2023–2025):</strong>
+      Linking our two sources via normalized title-and-lead-artist keys (<code>song_key</code>) identifies <strong>473 historical Billboard Hot 100 songs (1.59%)</strong> that resurfaced on national Spotify Top-50 charts in 2023–2025. Even decades after debut, past durability predicts modern platform survival: matched songs originally spent a median of <strong>21 weeks on Billboard</strong> (median peak <strong>#10</strong>; 51.5% Top-10 hits), compared with <strong>10 weeks</strong> (median peak <strong>#47</strong>; 16.5% Top-10) among unmatched songs, led by seasonal perennials (<em>All I Want for Christmas Is You</em>, 63 countries; <em>Jingle Bell Rock</em>, 57 countries) and streaming-era classics (<em>Style</em>, 60 countries; <em>All The Stars</em>, 44 countries).
+    </div>
+  </section>
+
+  <!-- SYNTHESIS & LIMITATIONS -->
+  <section class="act" id="synthesis">
+    <div class="act-kicker reveal">Synthesis &amp; Methodological Integrity</div>
+    <h2 class="reveal">So What? Platforms Polarize Rather Than Flatten</h2>
+    <p class="reveal">
+      Taken together, our three empirical tests overturn simplistic narratives of both "shortened attention spans" and "global cultural erasure." On streaming platforms, frictionless album streaming floods the lower tiers of charts with ephemeral one-week debuts while algorithmic playlists lock a tiny tier of global Top-10 smashes into months-long cross-border dominance. Yet outside Anglophone and Spanish-language blocs, domestic streaming ecosystems (from Türkiye and Nigeria to Japan, Brazil, and Italy) thrive with overwhelming local autonomy.
+    </p>
+
+    <div class="limitations-grid">
+      <div class="limit-item reveal">
+        <h3>1. Non-Overlapping Time Windows</h3>
+        <p>Billboard data end in November 2021 while Spotify daily charts cover October 2023 to June 2025. We never pool chart units across datasets; Billboard answers historical US longevity (Q1) and Spotify answers contemporary global structure (Q2–Q3).</p>
+      </div>
+      <div class="limit-item reveal" style="--d:70ms">
+        <h3>2. Institutional Chart Rules</h3>
+        <p>Billboard's 1991 recurrent removal rule (20-week cutoff below rank #50/#25) and 1998 inclusion of album-cut airplay/streams shape observed chart runs alongside listener demand, which is why Figure 3 explicitly separates Top-10 hits from album drops.</p>
+      </div>
+      <div class="limit-item reveal">
+        <h3>3. Right-Censoring &amp; Seasonal Re-Entry</h3>
+        <p>We exclude 2021 Billboard debuts and the final 60 days of Spotify debuts (testing 30/60/90-day cutoffs all yields a 13.1×–13.6× global-smash longevity ratio). Distinct chart weeks/days include annual holiday re-entries.</p>
+      </div>
+      <div class="limit-item reveal" style="--d:70ms">
+        <h3>4. Track Versions &amp; Feed Coverage</h3>
+        <p>Kaggle's "73 countries" Spotify source comprises <strong>72 ISO national markets plus 1 Global feed</strong>. Deduplicating multi-version tracks by normalized <code>song_key</code> preserves Q2 similarity (<em>r</em> = 1.000) and strengthens Q3's 40+ country durability jump to 120.0 vs. 7.0 days (17.1×).</p>
+      </div>
+    </div>
+  </section>
+
+  <footer id="data">
+    <div class="foot-grid reveal">
+      <div>
+        <h4>Project</h4>
+        <p>Disposable Hits, Global Sounds:<br>Music Under Platform</p>
+      </div>
+      <div>
+        <h4>Team</h4>
+        <p><strong style="color:var(--text);font-weight:500">byte-me</strong><br>Theme T4: Culture by the Numbers</p>
+      </div>
+      <div>
+        <h4>Members</h4>
+        <ul>
+          <li>Aleyna Cingiler (123203093)</li>
+          <li>Meryem Öncü (125203106)</li>
+          <li>Hakan Yıldırım (122203040)</li>
+          <li>Abdüssamet Tutal (123203085)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-data reveal">
+      <strong>Data &amp; Reproducibility:</strong> Billboard Hot 100 weekly charts, 1958-08-04 to 2021-11-06 (<a href="https://www.kaggle.com/datasets/dhruvildave/billboard-the-hot-100-songs">Kaggle, dhruvildave</a>, CC0); Top Spotify Songs in 73 Countries, 2023-10-18 to 2025-06-11 (<a href="https://www.kaggle.com/datasets/asaniczka/top-spotify-songs-in-73-countries-daily-updated">Kaggle, asaniczka</a>, ODC-By).
+      Reproduce end-to-end from the repository root via <code>python scripts/download_data.py</code>, <code>python scripts/preprocess.py</code>, and <code>python scripts/figures.py</code>. See <a href="data/README.md">Data Card</a> and <a href="AI_USAGE.md">AI Usage Statement</a>.
+    </div>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  var container = document.getElementById("fig5-map");
+  if (!container) return;
+  var figSpec = /* FIG5_SPEC_START */{"data":[{"colorbar":{"len":0.78,"thickness":15,"ticksuffix":"%","title":{"font":{"size":12},"text":"Global Overlap (%)"}},"colorscale":[[0.0,"rgb(255,255,217)"],[0.125,"rgb(237,248,177)"],[0.25,"rgb(199,233,180)"],[0.375,"rgb(127,205,187)"],[0.5,"rgb(65,182,196)"],[0.625,"rgb(29,145,192)"],[0.75,"rgb(34,94,168)"],[0.875,"rgb(37,52,148)"],[1.0,"rgb(8,29,88)"]],"hoverinfo":"text","locations":["ARE","ARG","AUT","AUS","BEL","BGR","BOL","BRA","BLR","CAN","CHE","CHL","COL","CRI","CZE","DEU","DNK","DOM","ECU","EST","EGY","ESP","FIN","FRA","GBR","GRC","GTM","HKG","HND","HUN","IDN","IRL","ISR","IND","ISL","ITA","JPN","KOR","KAZ","LTU","LUX","LVA","MAR","MEX","MYS","NGA","NIC","NLD","NOR","NZL","PAN","PER","PHL","PAK","POL","PRT","PRY","ROU","SAU","SWE","SGP","SVK","SLV","THA","TUR","TWN","UKR","USA","URY","VEN","VNM","ZAF"],"marker":{"line":{"color":"#FFFFFF","width":0.6}},"text":["<b>United Arab Emirates (AE)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>38.8%</b><br>1-Country Domestic Share: <b>1.3%</b> (<=3 markets: 14.2%)<br>Mean Similarity to Other 71 Markets: <b>10.59%</b><br>Closest Musical Twin: <b>Singapore (32.4%)</b><br>Longest-Charting Track: One Of The Girls (with JENNIE, Lily Rose Depp) · The Weeknd, JENNIE, Lily-Rose Depp (76 wks)","<b>Argentina (AR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>6.9%</b><br>1-Country Domestic Share: <b>8.8%</b> (<=3 markets: 49.8%)<br>Mean Similarity to Other 71 Markets: <b>4.66%</b><br>Closest Musical Twin: <b>Uruguay (58.9%)</b><br>Longest-Charting Track: SINVERGÜENZA - con Angela Torres · Emanero, Karina, j mena, Angela Torres (68 wks)","<b>Austria (AT)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>24.7%</b><br>1-Country Domestic Share: <b>2.5%</b> (<=3 markets: 21.8%)<br>Mean Similarity to Other 71 Markets: <b>10.46%</b><br>Closest Musical Twin: <b>Germany (56.1%)</b><br>Longest-Charting Track: Unwritten · Natasha Bedingfield (67 wks)","<b>Australia (AU)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>38.7%</b><br>1-Country Domestic Share: <b>1.1%</b> (<=3 markets: 3.6%)<br>Mean Similarity to Other 71 Markets: <b>11.44%</b><br>Closest Musical Twin: <b>New Zealand (62.1%)</b><br>Longest-Charting Track: I Remember Everything (feat. Kacey Musgraves) · Zach Bryan, Kacey Musgraves (86 wks)","<b>Belgium (BE)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>27.5%</b><br>1-Country Domestic Share: <b>2.2%</b> (<=3 markets: 11.8%)<br>Mean Similarity to Other 71 Markets: <b>10.82%</b><br>Closest Musical Twin: <b>Luxembourg (52.6%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (82 wks)","<b>Bulgaria (BG)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>14.7%</b><br>1-Country Domestic Share: <b>63.2%</b> (<=3 markets: 63.4%)<br>Mean Similarity to Other 71 Markets: <b>6.09%</b><br>Closest Musical Twin: <b>Latvia (16.9%)</b><br>Longest-Charting Track: К'ъв съм як · Djordan (58 wks)","<b>Bolivia (BO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.9%</b><br>1-Country Domestic Share: <b>4.4%</b> (<=3 markets: 8.7%)<br>Mean Similarity to Other 71 Markets: <b>9.07%</b><br>Closest Musical Twin: <b>Paraguay (53.2%)</b><br>Longest-Charting Track: OJITOS ROJOS · Grupo Frontera, Ke Personajes (86 wks)","<b>Brazil (BR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>1.7%</b><br>1-Country Domestic Share: <b>58.0%</b> (<=3 markets: 96.1%)<br>Mean Similarity to Other 71 Markets: <b>1.09%</b><br>Closest Musical Twin: <b>Portugal (14.9%)</b><br>Longest-Charting Track: Apaguei Pra Todos - Ao Vivo · Ferrugem, Sorriso Maroto (49 wks)","<b>Belarus (BY)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>1.8%</b><br>1-Country Domestic Share: <b>23.0%</b> (<=3 markets: 73.5%)<br>Mean Similarity to Other 71 Markets: <b>1.26%</b><br>Closest Musical Twin: <b>Ukraine (16.0%)</b><br>Longest-Charting Track: Lost Angeles · FRIENDLY THUG 52 NGG (84 wks)","<b>Canada (CA)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>41.0%</b><br>1-Country Domestic Share: <b>0.4%</b> (<=3 markets: 6.4%)<br>Mean Similarity to Other 71 Markets: <b>11.82%</b><br>Closest Musical Twin: <b>United States (62.7%)</b><br>Longest-Charting Track: I Remember Everything (feat. Kacey Musgraves) · Zach Bryan, Kacey Musgraves (83 wks)","<b>Switzerland (CH)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>30.2%</b><br>1-Country Domestic Share: <b>1.6%</b> (<=3 markets: 9.4%)<br>Mean Similarity to Other 71 Markets: <b>11.87%</b><br>Closest Musical Twin: <b>Luxembourg (55.0%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (75 wks)","<b>Chile (CL)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>9.6%</b><br>1-Country Domestic Share: <b>40.5%</b> (<=3 markets: 47.8%)<br>Mean Similarity to Other 71 Markets: <b>5.87%</b><br>Closest Musical Twin: <b>Peru (28.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (74 wks)","<b>Colombia (CO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>8.7%</b><br>1-Country Domestic Share: <b>13.5%</b> (<=3 markets: 20.8%)<br>Mean Similarity to Other 71 Markets: <b>7.13%</b><br>Closest Musical Twin: <b>Ecuador (45.6%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Costa Rica (CR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.5%</b><br>1-Country Domestic Share: <b>0.5%</b> (<=3 markets: 2.4%)<br>Mean Similarity to Other 71 Markets: <b>9.99%</b><br>Closest Musical Twin: <b>Venezuela (51.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Czechia (CZ)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>15.6%</b><br>1-Country Domestic Share: <b>18.6%</b> (<=3 markets: 60.2%)<br>Mean Similarity to Other 71 Markets: <b>6.98%</b><br>Closest Musical Twin: <b>Slovakia (39.1%)</b><br>Longest-Charting Track: Brick na brick · Hard Rico (83 wks)","<b>Germany (DE)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>17.8%</b><br>1-Country Domestic Share: <b>8.0%</b> (<=3 markets: 37.8%)<br>Mean Similarity to Other 71 Markets: <b>8.52%</b><br>Closest Musical Twin: <b>Austria (56.1%)</b><br>Longest-Charting Track: BIRDS OF A FEATHER · Billie Eilish (57 wks)","<b>Denmark (DK)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>15.2%</b><br>1-Country Domestic Share: <b>67.1%</b> (<=3 markets: 68.8%)<br>Mean Similarity to Other 71 Markets: <b>6.25%</b><br>Closest Musical Twin: <b>United Kingdom (18.4%)</b><br>Longest-Charting Track: Det Modsatte · Mumle (62 wks)","<b>Dominican Republic (DO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>7.4%</b><br>1-Country Domestic Share: <b>39.0%</b> (<=3 markets: 45.4%)<br>Mean Similarity to Other 71 Markets: <b>5.31%</b><br>Closest Musical Twin: <b>Panama (28.9%)</b><br>Longest-Charting Track: PERRO NEGRO · Bad Bunny, Feid (64 wks)","<b>Ecuador (EC)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.6%</b><br>1-Country Domestic Share: <b>4.1%</b> (<=3 markets: 6.3%)<br>Mean Similarity to Other 71 Markets: <b>9.17%</b><br>Closest Musical Twin: <b>Peru (53.4%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Estonia (EE)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>26.6%</b><br>1-Country Domestic Share: <b>26.5%</b> (<=3 markets: 28.8%)<br>Mean Similarity to Other 71 Markets: <b>10.05%</b><br>Closest Musical Twin: <b>Latvia (39.6%)</b><br>Longest-Charting Track: heikki??? · nublu (71 wks)","<b>Egypt (EG)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>0.7%</b><br>1-Country Domestic Share: <b>92.8%</b> (<=3 markets: 98.6%)<br>Mean Similarity to Other 71 Markets: <b>0.33%</b><br>Closest Musical Twin: <b>Saudi Arabia (1.4%)</b><br>Longest-Charting Track: البخت · Wegz (86 wks)","<b>Spain (ES)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>8.4%</b><br>1-Country Domestic Share: <b>36.8%</b> (<=3 markets: 45.7%)<br>Mean Similarity to Other 71 Markets: <b>5.21%</b><br>Closest Musical Twin: <b>Venezuela (26.9%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (71 wks)","<b>Finland (FI)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>5.9%</b><br>1-Country Domestic Share: <b>84.8%</b> (<=3 markets: 85.5%)<br>Mean Similarity to Other 71 Markets: <b>3.02%</b><br>Closest Musical Twin: <b>Estonia (7.2%)</b><br>Longest-Charting Track: Taulut (feat. Costi) · HUGO, Costi (45 wks)","<b>France (FR)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>9.7%</b><br>1-Country Domestic Share: <b>26.0%</b> (<=3 markets: 51.2%)<br>Mean Similarity to Other 71 Markets: <b>4.93%</b><br>Closest Musical Twin: <b>Luxembourg (27.3%)</b><br>Longest-Charting Track: FLASHBACK · Favé, Gazo (66 wks)","<b>United Kingdom (GB)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>41.0%</b><br>1-Country Domestic Share: <b>1.6%</b> (<=3 markets: 7.1%)<br>Mean Similarity to Other 71 Markets: <b>11.93%</b><br>Closest Musical Twin: <b>Ireland (62.5%)</b><br>Longest-Charting Track: Stick Season · Noah Kahan (68 wks)","<b>Greece (GR)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>1.7%</b><br>1-Country Domestic Share: <b>95.0%</b> (<=3 markets: 95.0%)<br>Mean Similarity to Other 71 Markets: <b>1.06%</b><br>Closest Musical Twin: <b>Switzerland (2.2%)</b><br>Longest-Charting Track: ISOS · Sicario (74 wks)","<b>Guatemala (GT)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.3%</b><br>1-Country Domestic Share: <b>0.1%</b> (<=3 markets: 13.5%)<br>Mean Similarity to Other 71 Markets: <b>7.23%</b><br>Closest Musical Twin: <b>Honduras (52.2%)</b><br>Longest-Charting Track: Y LLORO · Junior H (79 wks)","<b>Hong Kong (HK)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>9.6%</b><br>1-Country Domestic Share: <b>58.1%</b> (<=3 markets: 59.5%)<br>Mean Similarity to Other 71 Markets: <b>4.66%</b><br>Closest Musical Twin: <b>Taiwan (20.3%)</b><br>Longest-Charting Track: 岩巉 · Keung To (81 wks)","<b>Honduras (HN)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>13.0%</b><br>1-Country Domestic Share: <b>0.8%</b> (<=3 markets: 3.0%)<br>Mean Similarity to Other 71 Markets: <b>9.50%</b><br>Closest Musical Twin: <b>El Salvador (68.8%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (86 wks)","<b>Hungary (HU)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>14.0%</b><br>1-Country Domestic Share: <b>70.0%</b> (<=3 markets: 70.0%)<br>Mean Similarity to Other 71 Markets: <b>6.23%</b><br>Closest Musical Twin: <b>Switzerland (17.1%)</b><br>Longest-Charting Track: Mind1 · Azahriah, DESH (81 wks)","<b>Indonesia (ID)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.0%</b><br>1-Country Domestic Share: <b>55.2%</b> (<=3 markets: 85.3%)<br>Mean Similarity to Other 71 Markets: <b>2.22%</b><br>Closest Musical Twin: <b>Malaysia (18.1%)</b><br>Longest-Charting Track: Selamat (Selamat Tinggal) · Virgoun, Audy (87 wks)","<b>Ireland (IE)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>34.4%</b><br>1-Country Domestic Share: <b>4.3%</b> (<=3 markets: 10.0%)<br>Mean Similarity to Other 71 Markets: <b>10.90%</b><br>Closest Musical Twin: <b>United Kingdom (62.5%)</b><br>Longest-Charting Track: Stick Season · Noah Kahan (87 wks)","<b>Israel (IL)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>10.0%</b><br>1-Country Domestic Share: <b>80.4%</b> (<=3 markets: 80.5%)<br>Mean Similarity to Other 71 Markets: <b>4.53%</b><br>Closest Musical Twin: <b>Luxembourg (9.9%)</b><br>Longest-Charting Track: היי בייב · Tuna (65 wks)","<b>India (IN)</b> · South Asia<br>Global Top-50 Overlap (Jaccard): <b>1.0%</b><br>1-Country Domestic Share: <b>29.8%</b> (<=3 markets: 96.9%)<br>Mean Similarity to Other 71 Markets: <b>1.02%</b><br>Closest Musical Twin: <b>Pakistan (28.4%)</b><br>Longest-Charting Track: Satranga (From \"ANIMAL\") · Arijit Singh, Shreyas Puranik, Siddharth - Garima (84 wks)","<b>Iceland (IS)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>16.2%</b><br>1-Country Domestic Share: <b>64.7%</b> (<=3 markets: 65.4%)<br>Mean Similarity to Other 71 Markets: <b>6.56%</b><br>Closest Musical Twin: <b>United Kingdom (18.3%)</b><br>Longest-Charting Track: Dvel ég í draumahöll · Hafdís Huld (86 wks)","<b>Italy (IT)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>4.6%</b><br>1-Country Domestic Share: <b>81.5%</b> (<=3 markets: 90.1%)<br>Mean Similarity to Other 71 Markets: <b>2.08%</b><br>Closest Musical Twin: <b>Switzerland (5.0%)</b><br>Longest-Charting Track: Si Antes Te Hubiera Conocido · KAROL G (38 wks)","<b>Japan (JP)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>2.2%</b><br>1-Country Domestic Share: <b>81.3%</b> (<=3 markets: 86.3%)<br>Mean Similarity to Other 71 Markets: <b>1.09%</b><br>Closest Musical Twin: <b>Taiwan (5.9%)</b><br>Longest-Charting Track: ケセラセラ · Mrs. GREEN APPLE (87 wks)","<b>South Korea (KR)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.7%</b><br>1-Country Domestic Share: <b>30.6%</b> (<=3 markets: 40.9%)<br>Mean Similarity to Other 71 Markets: <b>3.83%</b><br>Closest Musical Twin: <b>Taiwan (20.2%)</b><br>Longest-Charting Track: 3D (feat. Jack Harlow) · Jung Kook, Jack Harlow (87 wks)","<b>Kazakhstan (KZ)</b> · Central Asia<br>Global Top-50 Overlap (Jaccard): <b>11.7%</b><br>1-Country Domestic Share: <b>51.9%</b> (<=3 markets: 61.5%)<br>Mean Similarity to Other 71 Markets: <b>4.29%</b><br>Closest Musical Twin: <b>Saudi Arabia (16.4%)</b><br>Longest-Charting Track: I Wanna Be Yours · Arctic Monkeys (87 wks)","<b>Lithuania (LT)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>23.1%</b><br>1-Country Domestic Share: <b>41.0%</b> (<=3 markets: 42.5%)<br>Mean Similarity to Other 71 Markets: <b>8.88%</b><br>Closest Musical Twin: <b>Latvia (33.2%)</b><br>Longest-Charting Track: Melodramos · Rokas Yan, Evgenya Redko (76 wks)","<b>Luxembourg (LU)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>29.2%</b><br>1-Country Domestic Share: <b>3.3%</b> (<=3 markets: 11.6%)<br>Mean Similarity to Other 71 Markets: <b>11.64%</b><br>Closest Musical Twin: <b>Switzerland (55.0%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (81 wks)","<b>Latvia (LV)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>29.1%</b><br>1-Country Domestic Share: <b>18.5%</b> (<=3 markets: 21.7%)<br>Mean Similarity to Other 71 Markets: <b>10.38%</b><br>Closest Musical Twin: <b>Estonia (39.6%)</b><br>Longest-Charting Track: DEGVIELA · Singapūras Satīns (80 wks)","<b>Morocco (MA)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>3.2%</b><br>1-Country Domestic Share: <b>83.7%</b> (<=3 markets: 86.3%)<br>Mean Similarity to Other 71 Markets: <b>1.88%</b><br>Closest Musical Twin: <b>Luxembourg (4.2%)</b><br>Longest-Charting Track: Qui sait ? (feat. ElGrandeToto) · Niro, ElGrandeToto (83 wks)","<b>Mexico (MX)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.1%</b><br>1-Country Domestic Share: <b>13.9%</b> (<=3 markets: 37.2%)<br>Mean Similarity to Other 71 Markets: <b>4.48%</b><br>Closest Musical Twin: <b>Guatemala (49.5%)</b><br>Longest-Charting Track: Y LLORO · Junior H (82 wks)","<b>Malaysia (MY)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>19.4%</b><br>1-Country Domestic Share: <b>12.2%</b> (<=3 markets: 37.4%)<br>Mean Similarity to Other 71 Markets: <b>6.28%</b><br>Closest Musical Twin: <b>Singapore (35.1%)</b><br>Longest-Charting Track: Tak Segampang Itu · Anggi Marito (85 wks)","<b>Nigeria (NG)</b> · Sub-Saharan Africa<br>Global Top-50 Overlap (Jaccard): <b>0.4%</b><br>1-Country Domestic Share: <b>95.3%</b> (<=3 markets: 98.4%)<br>Mean Similarity to Other 71 Markets: <b>0.21%</b><br>Closest Musical Twin: <b>South Africa (1.2%)</b><br>Longest-Charting Track: WOTOWOTO SEASONING (feat. Black Sherif) · ODUMODUBLVCK, Black Sherif (67 wks)","<b>Nicaragua (NI)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>13.0%</b><br>1-Country Domestic Share: <b>0.7%</b> (<=3 markets: 3.2%)<br>Mean Similarity to Other 71 Markets: <b>9.08%</b><br>Closest Musical Twin: <b>Honduras (65.9%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (86 wks)","<b>Netherlands (NL)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>20.0%</b><br>1-Country Domestic Share: <b>34.8%</b> (<=3 markets: 44.9%)<br>Mean Similarity to Other 71 Markets: <b>8.30%</b><br>Closest Musical Twin: <b>Belgium (34.0%)</b><br>Longest-Charting Track: Hier Mag Alles · Donnie, Marco Schuitmaker (78 wks)","<b>Norway (NO)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>23.9%</b><br>1-Country Domestic Share: <b>35.7%</b> (<=3 markets: 45.1%)<br>Mean Similarity to Other 71 Markets: <b>8.89%</b><br>Closest Musical Twin: <b>United Kingdom (28.5%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (75 wks)","<b>New Zealand (NZ)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>37.1%</b><br>1-Country Domestic Share: <b>3.3%</b> (<=3 markets: 8.0%)<br>Mean Similarity to Other 71 Markets: <b>11.00%</b><br>Closest Musical Twin: <b>Australia (62.1%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (87 wks)","<b>Panama (PA)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.9%</b><br>1-Country Domestic Share: <b>19.8%</b> (<=3 markets: 21.7%)<br>Mean Similarity to Other 71 Markets: <b>9.00%</b><br>Closest Musical Twin: <b>Costa Rica (50.3%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (80 wks)","<b>Peru (PE)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>12.6%</b><br>1-Country Domestic Share: <b>4.7%</b> (<=3 markets: 8.0%)<br>Mean Similarity to Other 71 Markets: <b>9.79%</b><br>Closest Musical Twin: <b>Ecuador (53.4%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (80 wks)","<b>Philippines (PH)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>11.3%</b><br>1-Country Domestic Share: <b>61.5%</b> (<=3 markets: 74.0%)<br>Mean Similarity to Other 71 Markets: <b>3.82%</b><br>Closest Musical Twin: <b>United Arab Emirates (14.1%)</b><br>Longest-Charting Track: Tingin · Cup of Joe, Janine (87 wks)","<b>Pakistan (PK)</b> · South Asia<br>Global Top-50 Overlap (Jaccard): <b>1.8%</b><br>1-Country Domestic Share: <b>27.5%</b> (<=3 markets: 95.2%)<br>Mean Similarity to Other 71 Markets: <b>1.43%</b><br>Closest Musical Twin: <b>India (28.4%)</b><br>Longest-Charting Track: Wishes · Hasan Raheem, Umair, Talwiinder (87 wks)","<b>Poland (PL)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>13.8%</b><br>1-Country Domestic Share: <b>68.1%</b> (<=3 markets: 68.5%)<br>Mean Similarity to Other 71 Markets: <b>6.12%</b><br>Closest Musical Twin: <b>Switzerland (15.6%)</b><br>Longest-Charting Track: MILLIE WALKY · bambi, charlie moncler (64 wks)","<b>Portugal (PT)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>19.0%</b><br>1-Country Domestic Share: <b>32.1%</b> (<=3 markets: 63.7%)<br>Mean Similarity to Other 71 Markets: <b>7.35%</b><br>Closest Musical Twin: <b>Luxembourg (18.7%)</b><br>Longest-Charting Track: Alô · Dillaz, Plutonio (70 wks)","<b>Paraguay (PY)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>9.9%</b><br>1-Country Domestic Share: <b>9.2%</b> (<=3 markets: 13.2%)<br>Mean Similarity to Other 71 Markets: <b>8.01%</b><br>Closest Musical Twin: <b>Bolivia (53.2%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (79 wks)","<b>Romania (RO)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>10.0%</b><br>1-Country Domestic Share: <b>76.6%</b> (<=3 markets: 77.0%)<br>Mean Similarity to Other 71 Markets: <b>4.62%</b><br>Closest Musical Twin: <b>Latvia (12.0%)</b><br>Longest-Charting Track: SUNETE 2 · andrei, DZWS, BEN (67 wks)","<b>Saudi Arabia (SA)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>24.1%</b><br>1-Country Domestic Share: <b>26.9%</b> (<=3 markets: 33.9%)<br>Mean Similarity to Other 71 Markets: <b>7.42%</b><br>Closest Musical Twin: <b>United Arab Emirates (27.1%)</b><br>Longest-Charting Track: One Of The Girls (with JENNIE, Lily Rose Depp) · The Weeknd, JENNIE, Lily-Rose Depp (77 wks)","<b>Sweden (SE)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>16.1%</b><br>1-Country Domestic Share: <b>52.3%</b> (<=3 markets: 62.9%)<br>Mean Similarity to Other 71 Markets: <b>6.74%</b><br>Closest Musical Twin: <b>Norway (23.5%)</b><br>Longest-Charting Track: Babblarnas vaggvisa · Babblarna (84 wks)","<b>Singapore (SG)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>29.0%</b><br>1-Country Domestic Share: <b>2.7%</b> (<=3 markets: 12.2%)<br>Mean Similarity to Other 71 Markets: <b>9.03%</b><br>Closest Musical Twin: <b>Malaysia (35.1%)</b><br>Longest-Charting Track: Seven (feat. Latto) (Explicit Ver.) · Jung Kook, Latto (85 wks)","<b>Slovakia (SK)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>18.5%</b><br>1-Country Domestic Share: <b>21.6%</b> (<=3 markets: 52.7%)<br>Mean Similarity to Other 71 Markets: <b>8.34%</b><br>Closest Musical Twin: <b>Czechia (39.1%)</b><br>Longest-Charting Track: Sunset · Separ, Jerry Lee, P T K (87 wks)","<b>El Salvador (SV)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>12.7%</b><br>1-Country Domestic Share: <b>0.1%</b> (<=3 markets: 1.5%)<br>Mean Similarity to Other 71 Markets: <b>9.61%</b><br>Closest Musical Twin: <b>Honduras (68.8%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (84 wks)","<b>Thailand (TH)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.8%</b><br>1-Country Domestic Share: <b>67.4%</b> (<=3 markets: 68.9%)<br>Mean Similarity to Other 71 Markets: <b>3.17%</b><br>Closest Musical Twin: <b>Singapore (11.7%)</b><br>Longest-Charting Track: 3D (feat. Jack Harlow) · Jung Kook, Jack Harlow (82 wks)","<b>Türkiye (TR)</b> · MENA / Eurasia<br>Global Top-50 Overlap (Jaccard): <b>0.4%</b><br>1-Country Domestic Share: <b>97.4%</b> (<=3 markets: 99.0%)<br>Mean Similarity to Other 71 Markets: <b>0.31%</b><br>Closest Musical Twin: <b>Saudi Arabia (0.6%)</b><br>Longest-Charting Track: aklına ben gelicem · BLOK3 (75 wks)","<b>Taiwan (TW)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>8.0%</b><br>1-Country Domestic Share: <b>29.2%</b> (<=3 markets: 49.3%)<br>Mean Similarity to Other 71 Markets: <b>4.21%</b><br>Closest Musical Twin: <b>Singapore (23.4%)</b><br>Longest-Charting Track: Love Me Again · V (83 wks)","<b>Ukraine (UA)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>8.6%</b><br>1-Country Domestic Share: <b>47.3%</b> (<=3 markets: 65.7%)<br>Mean Similarity to Other 71 Markets: <b>4.03%</b><br>Closest Musical Twin: <b>Belarus (16.0%)</b><br>Longest-Charting Track: Силуети · SadSvit, СТРУКТУРА ЩАСТЯ (87 wks)","<b>United States (US)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>40.2%</b><br>1-Country Domestic Share: <b>2.0%</b> (<=3 markets: 9.0%)<br>Mean Similarity to Other 71 Markets: <b>10.91%</b><br>Closest Musical Twin: <b>Canada (62.7%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (70 wks)","<b>Uruguay (UY)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>6.5%</b><br>1-Country Domestic Share: <b>12.2%</b> (<=3 markets: 50.4%)<br>Mean Similarity to Other 71 Markets: <b>4.49%</b><br>Closest Musical Twin: <b>Argentina (58.9%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (74 wks)","<b>Venezuela (VE)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.5%</b><br>1-Country Domestic Share: <b>6.4%</b> (<=3 markets: 11.5%)<br>Mean Similarity to Other 71 Markets: <b>8.70%</b><br>Closest Musical Twin: <b>Costa Rica (51.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Vietnam (VN)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>4.0%</b><br>1-Country Domestic Share: <b>81.2%</b> (<=3 markets: 81.2%)<br>Mean Similarity to Other 71 Markets: <b>2.04%</b><br>Closest Musical Twin: <b>South Korea (9.1%)</b><br>Longest-Charting Track: Seven (feat. Latto) (Explicit Ver.) · Jung Kook, Latto (85 wks)","<b>South Africa (ZA)</b> · Sub-Saharan Africa<br>Global Top-50 Overlap (Jaccard): <b>9.5%</b><br>1-Country Domestic Share: <b>75.7%</b> (<=3 markets: 78.7%)<br>Mean Similarity to Other 71 Markets: <b>3.91%</b><br>Closest Musical Twin: <b>United Kingdom (10.3%)</b><br>Longest-Charting Track: Paris · Mthandeni SK, Lwah Ndlunkulu (68 wks)"],"visible":true,"z":[38.75,6.94,24.66,38.68,27.47,14.7,11.86,1.69,1.75,41.02,30.19,9.64,8.68,11.46,15.57,17.75,15.15,7.39,10.58,26.55,0.7,8.37,5.93,9.73,40.98,1.67,11.32,9.59,13.03,14.02,5.97,34.36,9.96,0.97,16.24,4.6,2.2,6.65,11.74,23.12,29.23,29.12,3.24,10.1,19.41,0.44,13.02,19.98,23.87,37.13,11.92,12.57,11.26,1.8,13.8,19.0,9.93,9.99,24.09,16.09,29.02,18.54,12.66,6.78,0.39,7.98,8.56,40.2,6.52,10.54,4.0,9.47],"zmax":45,"zmin":0,"type":"choropleth"},{"colorbar":{"len":0.78,"thickness":15,"ticksuffix":"%","title":{"font":{"size":12},"text":"Domestic Only (%)"}},"colorscale":[[0.0,"rgb(255,255,204)"],[0.125,"rgb(255,237,160)"],[0.25,"rgb(254,217,118)"],[0.375,"rgb(254,178,76)"],[0.5,"rgb(253,141,60)"],[0.625,"rgb(252,78,42)"],[0.75,"rgb(227,26,28)"],[0.875,"rgb(189,0,38)"],[1.0,"rgb(128,0,38)"]],"hoverinfo":"text","locations":["ARE","ARG","AUT","AUS","BEL","BGR","BOL","BRA","BLR","CAN","CHE","CHL","COL","CRI","CZE","DEU","DNK","DOM","ECU","EST","EGY","ESP","FIN","FRA","GBR","GRC","GTM","HKG","HND","HUN","IDN","IRL","ISR","IND","ISL","ITA","JPN","KOR","KAZ","LTU","LUX","LVA","MAR","MEX","MYS","NGA","NIC","NLD","NOR","NZL","PAN","PER","PHL","PAK","POL","PRT","PRY","ROU","SAU","SWE","SGP","SVK","SLV","THA","TUR","TWN","UKR","USA","URY","VEN","VNM","ZAF"],"marker":{"line":{"color":"#FFFFFF","width":0.6}},"text":["<b>United Arab Emirates (AE)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>38.8%</b><br>1-Country Domestic Share: <b>1.3%</b> (<=3 markets: 14.2%)<br>Mean Similarity to Other 71 Markets: <b>10.59%</b><br>Closest Musical Twin: <b>Singapore (32.4%)</b><br>Longest-Charting Track: One Of The Girls (with JENNIE, Lily Rose Depp) · The Weeknd, JENNIE, Lily-Rose Depp (76 wks)","<b>Argentina (AR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>6.9%</b><br>1-Country Domestic Share: <b>8.8%</b> (<=3 markets: 49.8%)<br>Mean Similarity to Other 71 Markets: <b>4.66%</b><br>Closest Musical Twin: <b>Uruguay (58.9%)</b><br>Longest-Charting Track: SINVERGÜENZA - con Angela Torres · Emanero, Karina, j mena, Angela Torres (68 wks)","<b>Austria (AT)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>24.7%</b><br>1-Country Domestic Share: <b>2.5%</b> (<=3 markets: 21.8%)<br>Mean Similarity to Other 71 Markets: <b>10.46%</b><br>Closest Musical Twin: <b>Germany (56.1%)</b><br>Longest-Charting Track: Unwritten · Natasha Bedingfield (67 wks)","<b>Australia (AU)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>38.7%</b><br>1-Country Domestic Share: <b>1.1%</b> (<=3 markets: 3.6%)<br>Mean Similarity to Other 71 Markets: <b>11.44%</b><br>Closest Musical Twin: <b>New Zealand (62.1%)</b><br>Longest-Charting Track: I Remember Everything (feat. Kacey Musgraves) · Zach Bryan, Kacey Musgraves (86 wks)","<b>Belgium (BE)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>27.5%</b><br>1-Country Domestic Share: <b>2.2%</b> (<=3 markets: 11.8%)<br>Mean Similarity to Other 71 Markets: <b>10.82%</b><br>Closest Musical Twin: <b>Luxembourg (52.6%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (82 wks)","<b>Bulgaria (BG)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>14.7%</b><br>1-Country Domestic Share: <b>63.2%</b> (<=3 markets: 63.4%)<br>Mean Similarity to Other 71 Markets: <b>6.09%</b><br>Closest Musical Twin: <b>Latvia (16.9%)</b><br>Longest-Charting Track: К'ъв съм як · Djordan (58 wks)","<b>Bolivia (BO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.9%</b><br>1-Country Domestic Share: <b>4.4%</b> (<=3 markets: 8.7%)<br>Mean Similarity to Other 71 Markets: <b>9.07%</b><br>Closest Musical Twin: <b>Paraguay (53.2%)</b><br>Longest-Charting Track: OJITOS ROJOS · Grupo Frontera, Ke Personajes (86 wks)","<b>Brazil (BR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>1.7%</b><br>1-Country Domestic Share: <b>58.0%</b> (<=3 markets: 96.1%)<br>Mean Similarity to Other 71 Markets: <b>1.09%</b><br>Closest Musical Twin: <b>Portugal (14.9%)</b><br>Longest-Charting Track: Apaguei Pra Todos - Ao Vivo · Ferrugem, Sorriso Maroto (49 wks)","<b>Belarus (BY)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>1.8%</b><br>1-Country Domestic Share: <b>23.0%</b> (<=3 markets: 73.5%)<br>Mean Similarity to Other 71 Markets: <b>1.26%</b><br>Closest Musical Twin: <b>Ukraine (16.0%)</b><br>Longest-Charting Track: Lost Angeles · FRIENDLY THUG 52 NGG (84 wks)","<b>Canada (CA)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>41.0%</b><br>1-Country Domestic Share: <b>0.4%</b> (<=3 markets: 6.4%)<br>Mean Similarity to Other 71 Markets: <b>11.82%</b><br>Closest Musical Twin: <b>United States (62.7%)</b><br>Longest-Charting Track: I Remember Everything (feat. Kacey Musgraves) · Zach Bryan, Kacey Musgraves (83 wks)","<b>Switzerland (CH)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>30.2%</b><br>1-Country Domestic Share: <b>1.6%</b> (<=3 markets: 9.4%)<br>Mean Similarity to Other 71 Markets: <b>11.87%</b><br>Closest Musical Twin: <b>Luxembourg (55.0%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (75 wks)","<b>Chile (CL)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>9.6%</b><br>1-Country Domestic Share: <b>40.5%</b> (<=3 markets: 47.8%)<br>Mean Similarity to Other 71 Markets: <b>5.87%</b><br>Closest Musical Twin: <b>Peru (28.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (74 wks)","<b>Colombia (CO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>8.7%</b><br>1-Country Domestic Share: <b>13.5%</b> (<=3 markets: 20.8%)<br>Mean Similarity to Other 71 Markets: <b>7.13%</b><br>Closest Musical Twin: <b>Ecuador (45.6%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Costa Rica (CR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.5%</b><br>1-Country Domestic Share: <b>0.5%</b> (<=3 markets: 2.4%)<br>Mean Similarity to Other 71 Markets: <b>9.99%</b><br>Closest Musical Twin: <b>Venezuela (51.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Czechia (CZ)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>15.6%</b><br>1-Country Domestic Share: <b>18.6%</b> (<=3 markets: 60.2%)<br>Mean Similarity to Other 71 Markets: <b>6.98%</b><br>Closest Musical Twin: <b>Slovakia (39.1%)</b><br>Longest-Charting Track: Brick na brick · Hard Rico (83 wks)","<b>Germany (DE)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>17.8%</b><br>1-Country Domestic Share: <b>8.0%</b> (<=3 markets: 37.8%)<br>Mean Similarity to Other 71 Markets: <b>8.52%</b><br>Closest Musical Twin: <b>Austria (56.1%)</b><br>Longest-Charting Track: BIRDS OF A FEATHER · Billie Eilish (57 wks)","<b>Denmark (DK)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>15.2%</b><br>1-Country Domestic Share: <b>67.1%</b> (<=3 markets: 68.8%)<br>Mean Similarity to Other 71 Markets: <b>6.25%</b><br>Closest Musical Twin: <b>United Kingdom (18.4%)</b><br>Longest-Charting Track: Det Modsatte · Mumle (62 wks)","<b>Dominican Republic (DO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>7.4%</b><br>1-Country Domestic Share: <b>39.0%</b> (<=3 markets: 45.4%)<br>Mean Similarity to Other 71 Markets: <b>5.31%</b><br>Closest Musical Twin: <b>Panama (28.9%)</b><br>Longest-Charting Track: PERRO NEGRO · Bad Bunny, Feid (64 wks)","<b>Ecuador (EC)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.6%</b><br>1-Country Domestic Share: <b>4.1%</b> (<=3 markets: 6.3%)<br>Mean Similarity to Other 71 Markets: <b>9.17%</b><br>Closest Musical Twin: <b>Peru (53.4%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Estonia (EE)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>26.6%</b><br>1-Country Domestic Share: <b>26.5%</b> (<=3 markets: 28.8%)<br>Mean Similarity to Other 71 Markets: <b>10.05%</b><br>Closest Musical Twin: <b>Latvia (39.6%)</b><br>Longest-Charting Track: heikki??? · nublu (71 wks)","<b>Egypt (EG)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>0.7%</b><br>1-Country Domestic Share: <b>92.8%</b> (<=3 markets: 98.6%)<br>Mean Similarity to Other 71 Markets: <b>0.33%</b><br>Closest Musical Twin: <b>Saudi Arabia (1.4%)</b><br>Longest-Charting Track: البخت · Wegz (86 wks)","<b>Spain (ES)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>8.4%</b><br>1-Country Domestic Share: <b>36.8%</b> (<=3 markets: 45.7%)<br>Mean Similarity to Other 71 Markets: <b>5.21%</b><br>Closest Musical Twin: <b>Venezuela (26.9%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (71 wks)","<b>Finland (FI)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>5.9%</b><br>1-Country Domestic Share: <b>84.8%</b> (<=3 markets: 85.5%)<br>Mean Similarity to Other 71 Markets: <b>3.02%</b><br>Closest Musical Twin: <b>Estonia (7.2%)</b><br>Longest-Charting Track: Taulut (feat. Costi) · HUGO, Costi (45 wks)","<b>France (FR)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>9.7%</b><br>1-Country Domestic Share: <b>26.0%</b> (<=3 markets: 51.2%)<br>Mean Similarity to Other 71 Markets: <b>4.93%</b><br>Closest Musical Twin: <b>Luxembourg (27.3%)</b><br>Longest-Charting Track: FLASHBACK · Favé, Gazo (66 wks)","<b>United Kingdom (GB)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>41.0%</b><br>1-Country Domestic Share: <b>1.6%</b> (<=3 markets: 7.1%)<br>Mean Similarity to Other 71 Markets: <b>11.93%</b><br>Closest Musical Twin: <b>Ireland (62.5%)</b><br>Longest-Charting Track: Stick Season · Noah Kahan (68 wks)","<b>Greece (GR)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>1.7%</b><br>1-Country Domestic Share: <b>95.0%</b> (<=3 markets: 95.0%)<br>Mean Similarity to Other 71 Markets: <b>1.06%</b><br>Closest Musical Twin: <b>Switzerland (2.2%)</b><br>Longest-Charting Track: ISOS · Sicario (74 wks)","<b>Guatemala (GT)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.3%</b><br>1-Country Domestic Share: <b>0.1%</b> (<=3 markets: 13.5%)<br>Mean Similarity to Other 71 Markets: <b>7.23%</b><br>Closest Musical Twin: <b>Honduras (52.2%)</b><br>Longest-Charting Track: Y LLORO · Junior H (79 wks)","<b>Hong Kong (HK)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>9.6%</b><br>1-Country Domestic Share: <b>58.1%</b> (<=3 markets: 59.5%)<br>Mean Similarity to Other 71 Markets: <b>4.66%</b><br>Closest Musical Twin: <b>Taiwan (20.3%)</b><br>Longest-Charting Track: 岩巉 · Keung To (81 wks)","<b>Honduras (HN)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>13.0%</b><br>1-Country Domestic Share: <b>0.8%</b> (<=3 markets: 3.0%)<br>Mean Similarity to Other 71 Markets: <b>9.50%</b><br>Closest Musical Twin: <b>El Salvador (68.8%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (86 wks)","<b>Hungary (HU)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>14.0%</b><br>1-Country Domestic Share: <b>70.0%</b> (<=3 markets: 70.0%)<br>Mean Similarity to Other 71 Markets: <b>6.23%</b><br>Closest Musical Twin: <b>Switzerland (17.1%)</b><br>Longest-Charting Track: Mind1 · Azahriah, DESH (81 wks)","<b>Indonesia (ID)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.0%</b><br>1-Country Domestic Share: <b>55.2%</b> (<=3 markets: 85.3%)<br>Mean Similarity to Other 71 Markets: <b>2.22%</b><br>Closest Musical Twin: <b>Malaysia (18.1%)</b><br>Longest-Charting Track: Selamat (Selamat Tinggal) · Virgoun, Audy (87 wks)","<b>Ireland (IE)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>34.4%</b><br>1-Country Domestic Share: <b>4.3%</b> (<=3 markets: 10.0%)<br>Mean Similarity to Other 71 Markets: <b>10.90%</b><br>Closest Musical Twin: <b>United Kingdom (62.5%)</b><br>Longest-Charting Track: Stick Season · Noah Kahan (87 wks)","<b>Israel (IL)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>10.0%</b><br>1-Country Domestic Share: <b>80.4%</b> (<=3 markets: 80.5%)<br>Mean Similarity to Other 71 Markets: <b>4.53%</b><br>Closest Musical Twin: <b>Luxembourg (9.9%)</b><br>Longest-Charting Track: היי בייב · Tuna (65 wks)","<b>India (IN)</b> · South Asia<br>Global Top-50 Overlap (Jaccard): <b>1.0%</b><br>1-Country Domestic Share: <b>29.8%</b> (<=3 markets: 96.9%)<br>Mean Similarity to Other 71 Markets: <b>1.02%</b><br>Closest Musical Twin: <b>Pakistan (28.4%)</b><br>Longest-Charting Track: Satranga (From \"ANIMAL\") · Arijit Singh, Shreyas Puranik, Siddharth - Garima (84 wks)","<b>Iceland (IS)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>16.2%</b><br>1-Country Domestic Share: <b>64.7%</b> (<=3 markets: 65.4%)<br>Mean Similarity to Other 71 Markets: <b>6.56%</b><br>Closest Musical Twin: <b>United Kingdom (18.3%)</b><br>Longest-Charting Track: Dvel ég í draumahöll · Hafdís Huld (86 wks)","<b>Italy (IT)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>4.6%</b><br>1-Country Domestic Share: <b>81.5%</b> (<=3 markets: 90.1%)<br>Mean Similarity to Other 71 Markets: <b>2.08%</b><br>Closest Musical Twin: <b>Switzerland (5.0%)</b><br>Longest-Charting Track: Si Antes Te Hubiera Conocido · KAROL G (38 wks)","<b>Japan (JP)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>2.2%</b><br>1-Country Domestic Share: <b>81.3%</b> (<=3 markets: 86.3%)<br>Mean Similarity to Other 71 Markets: <b>1.09%</b><br>Closest Musical Twin: <b>Taiwan (5.9%)</b><br>Longest-Charting Track: ケセラセラ · Mrs. GREEN APPLE (87 wks)","<b>South Korea (KR)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.7%</b><br>1-Country Domestic Share: <b>30.6%</b> (<=3 markets: 40.9%)<br>Mean Similarity to Other 71 Markets: <b>3.83%</b><br>Closest Musical Twin: <b>Taiwan (20.2%)</b><br>Longest-Charting Track: 3D (feat. Jack Harlow) · Jung Kook, Jack Harlow (87 wks)","<b>Kazakhstan (KZ)</b> · Central Asia<br>Global Top-50 Overlap (Jaccard): <b>11.7%</b><br>1-Country Domestic Share: <b>51.9%</b> (<=3 markets: 61.5%)<br>Mean Similarity to Other 71 Markets: <b>4.29%</b><br>Closest Musical Twin: <b>Saudi Arabia (16.4%)</b><br>Longest-Charting Track: I Wanna Be Yours · Arctic Monkeys (87 wks)","<b>Lithuania (LT)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>23.1%</b><br>1-Country Domestic Share: <b>41.0%</b> (<=3 markets: 42.5%)<br>Mean Similarity to Other 71 Markets: <b>8.88%</b><br>Closest Musical Twin: <b>Latvia (33.2%)</b><br>Longest-Charting Track: Melodramos · Rokas Yan, Evgenya Redko (76 wks)","<b>Luxembourg (LU)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>29.2%</b><br>1-Country Domestic Share: <b>3.3%</b> (<=3 markets: 11.6%)<br>Mean Similarity to Other 71 Markets: <b>11.64%</b><br>Closest Musical Twin: <b>Switzerland (55.0%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (81 wks)","<b>Latvia (LV)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>29.1%</b><br>1-Country Domestic Share: <b>18.5%</b> (<=3 markets: 21.7%)<br>Mean Similarity to Other 71 Markets: <b>10.38%</b><br>Closest Musical Twin: <b>Estonia (39.6%)</b><br>Longest-Charting Track: DEGVIELA · Singapūras Satīns (80 wks)","<b>Morocco (MA)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>3.2%</b><br>1-Country Domestic Share: <b>83.7%</b> (<=3 markets: 86.3%)<br>Mean Similarity to Other 71 Markets: <b>1.88%</b><br>Closest Musical Twin: <b>Luxembourg (4.2%)</b><br>Longest-Charting Track: Qui sait ? (feat. ElGrandeToto) · Niro, ElGrandeToto (83 wks)","<b>Mexico (MX)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.1%</b><br>1-Country Domestic Share: <b>13.9%</b> (<=3 markets: 37.2%)<br>Mean Similarity to Other 71 Markets: <b>4.48%</b><br>Closest Musical Twin: <b>Guatemala (49.5%)</b><br>Longest-Charting Track: Y LLORO · Junior H (82 wks)","<b>Malaysia (MY)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>19.4%</b><br>1-Country Domestic Share: <b>12.2%</b> (<=3 markets: 37.4%)<br>Mean Similarity to Other 71 Markets: <b>6.28%</b><br>Closest Musical Twin: <b>Singapore (35.1%)</b><br>Longest-Charting Track: Tak Segampang Itu · Anggi Marito (85 wks)","<b>Nigeria (NG)</b> · Sub-Saharan Africa<br>Global Top-50 Overlap (Jaccard): <b>0.4%</b><br>1-Country Domestic Share: <b>95.3%</b> (<=3 markets: 98.4%)<br>Mean Similarity to Other 71 Markets: <b>0.21%</b><br>Closest Musical Twin: <b>South Africa (1.2%)</b><br>Longest-Charting Track: WOTOWOTO SEASONING (feat. Black Sherif) · ODUMODUBLVCK, Black Sherif (67 wks)","<b>Nicaragua (NI)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>13.0%</b><br>1-Country Domestic Share: <b>0.7%</b> (<=3 markets: 3.2%)<br>Mean Similarity to Other 71 Markets: <b>9.08%</b><br>Closest Musical Twin: <b>Honduras (65.9%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (86 wks)","<b>Netherlands (NL)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>20.0%</b><br>1-Country Domestic Share: <b>34.8%</b> (<=3 markets: 44.9%)<br>Mean Similarity to Other 71 Markets: <b>8.30%</b><br>Closest Musical Twin: <b>Belgium (34.0%)</b><br>Longest-Charting Track: Hier Mag Alles · Donnie, Marco Schuitmaker (78 wks)","<b>Norway (NO)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>23.9%</b><br>1-Country Domestic Share: <b>35.7%</b> (<=3 markets: 45.1%)<br>Mean Similarity to Other 71 Markets: <b>8.89%</b><br>Closest Musical Twin: <b>United Kingdom (28.5%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (75 wks)","<b>New Zealand (NZ)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>37.1%</b><br>1-Country Domestic Share: <b>3.3%</b> (<=3 markets: 8.0%)<br>Mean Similarity to Other 71 Markets: <b>11.00%</b><br>Closest Musical Twin: <b>Australia (62.1%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (87 wks)","<b>Panama (PA)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.9%</b><br>1-Country Domestic Share: <b>19.8%</b> (<=3 markets: 21.7%)<br>Mean Similarity to Other 71 Markets: <b>9.00%</b><br>Closest Musical Twin: <b>Costa Rica (50.3%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (80 wks)","<b>Peru (PE)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>12.6%</b><br>1-Country Domestic Share: <b>4.7%</b> (<=3 markets: 8.0%)<br>Mean Similarity to Other 71 Markets: <b>9.79%</b><br>Closest Musical Twin: <b>Ecuador (53.4%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (80 wks)","<b>Philippines (PH)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>11.3%</b><br>1-Country Domestic Share: <b>61.5%</b> (<=3 markets: 74.0%)<br>Mean Similarity to Other 71 Markets: <b>3.82%</b><br>Closest Musical Twin: <b>United Arab Emirates (14.1%)</b><br>Longest-Charting Track: Tingin · Cup of Joe, Janine (87 wks)","<b>Pakistan (PK)</b> · South Asia<br>Global Top-50 Overlap (Jaccard): <b>1.8%</b><br>1-Country Domestic Share: <b>27.5%</b> (<=3 markets: 95.2%)<br>Mean Similarity to Other 71 Markets: <b>1.43%</b><br>Closest Musical Twin: <b>India (28.4%)</b><br>Longest-Charting Track: Wishes · Hasan Raheem, Umair, Talwiinder (87 wks)","<b>Poland (PL)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>13.8%</b><br>1-Country Domestic Share: <b>68.1%</b> (<=3 markets: 68.5%)<br>Mean Similarity to Other 71 Markets: <b>6.12%</b><br>Closest Musical Twin: <b>Switzerland (15.6%)</b><br>Longest-Charting Track: MILLIE WALKY · bambi, charlie moncler (64 wks)","<b>Portugal (PT)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>19.0%</b><br>1-Country Domestic Share: <b>32.1%</b> (<=3 markets: 63.7%)<br>Mean Similarity to Other 71 Markets: <b>7.35%</b><br>Closest Musical Twin: <b>Luxembourg (18.7%)</b><br>Longest-Charting Track: Alô · Dillaz, Plutonio (70 wks)","<b>Paraguay (PY)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>9.9%</b><br>1-Country Domestic Share: <b>9.2%</b> (<=3 markets: 13.2%)<br>Mean Similarity to Other 71 Markets: <b>8.01%</b><br>Closest Musical Twin: <b>Bolivia (53.2%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (79 wks)","<b>Romania (RO)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>10.0%</b><br>1-Country Domestic Share: <b>76.6%</b> (<=3 markets: 77.0%)<br>Mean Similarity to Other 71 Markets: <b>4.62%</b><br>Closest Musical Twin: <b>Latvia (12.0%)</b><br>Longest-Charting Track: SUNETE 2 · andrei, DZWS, BEN (67 wks)","<b>Saudi Arabia (SA)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>24.1%</b><br>1-Country Domestic Share: <b>26.9%</b> (<=3 markets: 33.9%)<br>Mean Similarity to Other 71 Markets: <b>7.42%</b><br>Closest Musical Twin: <b>United Arab Emirates (27.1%)</b><br>Longest-Charting Track: One Of The Girls (with JENNIE, Lily Rose Depp) · The Weeknd, JENNIE, Lily-Rose Depp (77 wks)","<b>Sweden (SE)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>16.1%</b><br>1-Country Domestic Share: <b>52.3%</b> (<=3 markets: 62.9%)<br>Mean Similarity to Other 71 Markets: <b>6.74%</b><br>Closest Musical Twin: <b>Norway (23.5%)</b><br>Longest-Charting Track: Babblarnas vaggvisa · Babblarna (84 wks)","<b>Singapore (SG)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>29.0%</b><br>1-Country Domestic Share: <b>2.7%</b> (<=3 markets: 12.2%)<br>Mean Similarity to Other 71 Markets: <b>9.03%</b><br>Closest Musical Twin: <b>Malaysia (35.1%)</b><br>Longest-Charting Track: Seven (feat. Latto) (Explicit Ver.) · Jung Kook, Latto (85 wks)","<b>Slovakia (SK)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>18.5%</b><br>1-Country Domestic Share: <b>21.6%</b> (<=3 markets: 52.7%)<br>Mean Similarity to Other 71 Markets: <b>8.34%</b><br>Closest Musical Twin: <b>Czechia (39.1%)</b><br>Longest-Charting Track: Sunset · Separ, Jerry Lee, P T K (87 wks)","<b>El Salvador (SV)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>12.7%</b><br>1-Country Domestic Share: <b>0.1%</b> (<=3 markets: 1.5%)<br>Mean Similarity to Other 71 Markets: <b>9.61%</b><br>Closest Musical Twin: <b>Honduras (68.8%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (84 wks)","<b>Thailand (TH)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.8%</b><br>1-Country Domestic Share: <b>67.4%</b> (<=3 markets: 68.9%)<br>Mean Similarity to Other 71 Markets: <b>3.17%</b><br>Closest Musical Twin: <b>Singapore (11.7%)</b><br>Longest-Charting Track: 3D (feat. Jack Harlow) · Jung Kook, Jack Harlow (82 wks)","<b>Türkiye (TR)</b> · MENA / Eurasia<br>Global Top-50 Overlap (Jaccard): <b>0.4%</b><br>1-Country Domestic Share: <b>97.4%</b> (<=3 markets: 99.0%)<br>Mean Similarity to Other 71 Markets: <b>0.31%</b><br>Closest Musical Twin: <b>Saudi Arabia (0.6%)</b><br>Longest-Charting Track: aklına ben gelicem · BLOK3 (75 wks)","<b>Taiwan (TW)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>8.0%</b><br>1-Country Domestic Share: <b>29.2%</b> (<=3 markets: 49.3%)<br>Mean Similarity to Other 71 Markets: <b>4.21%</b><br>Closest Musical Twin: <b>Singapore (23.4%)</b><br>Longest-Charting Track: Love Me Again · V (83 wks)","<b>Ukraine (UA)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>8.6%</b><br>1-Country Domestic Share: <b>47.3%</b> (<=3 markets: 65.7%)<br>Mean Similarity to Other 71 Markets: <b>4.03%</b><br>Closest Musical Twin: <b>Belarus (16.0%)</b><br>Longest-Charting Track: Силуети · SadSvit, СТРУКТУРА ЩАСТЯ (87 wks)","<b>United States (US)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>40.2%</b><br>1-Country Domestic Share: <b>2.0%</b> (<=3 markets: 9.0%)<br>Mean Similarity to Other 71 Markets: <b>10.91%</b><br>Closest Musical Twin: <b>Canada (62.7%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (70 wks)","<b>Uruguay (UY)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>6.5%</b><br>1-Country Domestic Share: <b>12.2%</b> (<=3 markets: 50.4%)<br>Mean Similarity to Other 71 Markets: <b>4.49%</b><br>Closest Musical Twin: <b>Argentina (58.9%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (74 wks)","<b>Venezuela (VE)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.5%</b><br>1-Country Domestic Share: <b>6.4%</b> (<=3 markets: 11.5%)<br>Mean Similarity to Other 71 Markets: <b>8.70%</b><br>Closest Musical Twin: <b>Costa Rica (51.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Vietnam (VN)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>4.0%</b><br>1-Country Domestic Share: <b>81.2%</b> (<=3 markets: 81.2%)<br>Mean Similarity to Other 71 Markets: <b>2.04%</b><br>Closest Musical Twin: <b>South Korea (9.1%)</b><br>Longest-Charting Track: Seven (feat. Latto) (Explicit Ver.) · Jung Kook, Latto (85 wks)","<b>South Africa (ZA)</b> · Sub-Saharan Africa<br>Global Top-50 Overlap (Jaccard): <b>9.5%</b><br>1-Country Domestic Share: <b>75.7%</b> (<=3 markets: 78.7%)<br>Mean Similarity to Other 71 Markets: <b>3.91%</b><br>Closest Musical Twin: <b>United Kingdom (10.3%)</b><br>Longest-Charting Track: Paris · Mthandeni SK, Lwah Ndlunkulu (68 wks)"],"visible":false,"z":[1.33,8.78,2.52,1.06,2.25,63.17,4.37,57.99,23.01,0.37,1.65,40.46,13.5,0.51,18.65,7.98,67.06,39.05,4.14,26.53,92.81,36.76,84.76,26.01,1.58,94.96,0.11,58.14,0.85,69.96,55.22,4.32,80.44,29.83,64.72,81.52,81.29,30.61,51.87,41.02,3.32,18.52,83.69,13.86,12.25,95.27,0.69,34.76,35.73,3.33,19.78,4.71,61.5,27.5,68.06,32.14,9.15,76.6,26.9,52.29,2.73,21.56,0.09,67.44,97.43,29.19,47.29,1.98,12.23,6.43,81.16,75.65],"zmax":100,"zmin":0,"type":"choropleth"},{"colorbar":{"len":0.78,"thickness":15,"ticksuffix":"%","title":{"font":{"size":12},"text":"Mean Jaccard (%)"}},"colorscale":[[0.0,"#440154"],[0.1111111111111111,"#482878"],[0.2222222222222222,"#3e4989"],[0.3333333333333333,"#31688e"],[0.4444444444444444,"#26828e"],[0.5555555555555556,"#1f9e89"],[0.6666666666666666,"#35b779"],[0.7777777777777778,"#6ece58"],[0.8888888888888888,"#b5de2b"],[1.0,"#fde725"]],"hoverinfo":"text","locations":["ARE","ARG","AUT","AUS","BEL","BGR","BOL","BRA","BLR","CAN","CHE","CHL","COL","CRI","CZE","DEU","DNK","DOM","ECU","EST","EGY","ESP","FIN","FRA","GBR","GRC","GTM","HKG","HND","HUN","IDN","IRL","ISR","IND","ISL","ITA","JPN","KOR","KAZ","LTU","LUX","LVA","MAR","MEX","MYS","NGA","NIC","NLD","NOR","NZL","PAN","PER","PHL","PAK","POL","PRT","PRY","ROU","SAU","SWE","SGP","SVK","SLV","THA","TUR","TWN","UKR","USA","URY","VEN","VNM","ZAF"],"marker":{"line":{"color":"#FFFFFF","width":0.6}},"text":["<b>United Arab Emirates (AE)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>38.8%</b><br>1-Country Domestic Share: <b>1.3%</b> (<=3 markets: 14.2%)<br>Mean Similarity to Other 71 Markets: <b>10.59%</b><br>Closest Musical Twin: <b>Singapore (32.4%)</b><br>Longest-Charting Track: One Of The Girls (with JENNIE, Lily Rose Depp) · The Weeknd, JENNIE, Lily-Rose Depp (76 wks)","<b>Argentina (AR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>6.9%</b><br>1-Country Domestic Share: <b>8.8%</b> (<=3 markets: 49.8%)<br>Mean Similarity to Other 71 Markets: <b>4.66%</b><br>Closest Musical Twin: <b>Uruguay (58.9%)</b><br>Longest-Charting Track: SINVERGÜENZA - con Angela Torres · Emanero, Karina, j mena, Angela Torres (68 wks)","<b>Austria (AT)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>24.7%</b><br>1-Country Domestic Share: <b>2.5%</b> (<=3 markets: 21.8%)<br>Mean Similarity to Other 71 Markets: <b>10.46%</b><br>Closest Musical Twin: <b>Germany (56.1%)</b><br>Longest-Charting Track: Unwritten · Natasha Bedingfield (67 wks)","<b>Australia (AU)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>38.7%</b><br>1-Country Domestic Share: <b>1.1%</b> (<=3 markets: 3.6%)<br>Mean Similarity to Other 71 Markets: <b>11.44%</b><br>Closest Musical Twin: <b>New Zealand (62.1%)</b><br>Longest-Charting Track: I Remember Everything (feat. Kacey Musgraves) · Zach Bryan, Kacey Musgraves (86 wks)","<b>Belgium (BE)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>27.5%</b><br>1-Country Domestic Share: <b>2.2%</b> (<=3 markets: 11.8%)<br>Mean Similarity to Other 71 Markets: <b>10.82%</b><br>Closest Musical Twin: <b>Luxembourg (52.6%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (82 wks)","<b>Bulgaria (BG)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>14.7%</b><br>1-Country Domestic Share: <b>63.2%</b> (<=3 markets: 63.4%)<br>Mean Similarity to Other 71 Markets: <b>6.09%</b><br>Closest Musical Twin: <b>Latvia (16.9%)</b><br>Longest-Charting Track: К'ъв съм як · Djordan (58 wks)","<b>Bolivia (BO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.9%</b><br>1-Country Domestic Share: <b>4.4%</b> (<=3 markets: 8.7%)<br>Mean Similarity to Other 71 Markets: <b>9.07%</b><br>Closest Musical Twin: <b>Paraguay (53.2%)</b><br>Longest-Charting Track: OJITOS ROJOS · Grupo Frontera, Ke Personajes (86 wks)","<b>Brazil (BR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>1.7%</b><br>1-Country Domestic Share: <b>58.0%</b> (<=3 markets: 96.1%)<br>Mean Similarity to Other 71 Markets: <b>1.09%</b><br>Closest Musical Twin: <b>Portugal (14.9%)</b><br>Longest-Charting Track: Apaguei Pra Todos - Ao Vivo · Ferrugem, Sorriso Maroto (49 wks)","<b>Belarus (BY)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>1.8%</b><br>1-Country Domestic Share: <b>23.0%</b> (<=3 markets: 73.5%)<br>Mean Similarity to Other 71 Markets: <b>1.26%</b><br>Closest Musical Twin: <b>Ukraine (16.0%)</b><br>Longest-Charting Track: Lost Angeles · FRIENDLY THUG 52 NGG (84 wks)","<b>Canada (CA)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>41.0%</b><br>1-Country Domestic Share: <b>0.4%</b> (<=3 markets: 6.4%)<br>Mean Similarity to Other 71 Markets: <b>11.82%</b><br>Closest Musical Twin: <b>United States (62.7%)</b><br>Longest-Charting Track: I Remember Everything (feat. Kacey Musgraves) · Zach Bryan, Kacey Musgraves (83 wks)","<b>Switzerland (CH)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>30.2%</b><br>1-Country Domestic Share: <b>1.6%</b> (<=3 markets: 9.4%)<br>Mean Similarity to Other 71 Markets: <b>11.87%</b><br>Closest Musical Twin: <b>Luxembourg (55.0%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (75 wks)","<b>Chile (CL)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>9.6%</b><br>1-Country Domestic Share: <b>40.5%</b> (<=3 markets: 47.8%)<br>Mean Similarity to Other 71 Markets: <b>5.87%</b><br>Closest Musical Twin: <b>Peru (28.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (74 wks)","<b>Colombia (CO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>8.7%</b><br>1-Country Domestic Share: <b>13.5%</b> (<=3 markets: 20.8%)<br>Mean Similarity to Other 71 Markets: <b>7.13%</b><br>Closest Musical Twin: <b>Ecuador (45.6%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Costa Rica (CR)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.5%</b><br>1-Country Domestic Share: <b>0.5%</b> (<=3 markets: 2.4%)<br>Mean Similarity to Other 71 Markets: <b>9.99%</b><br>Closest Musical Twin: <b>Venezuela (51.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Czechia (CZ)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>15.6%</b><br>1-Country Domestic Share: <b>18.6%</b> (<=3 markets: 60.2%)<br>Mean Similarity to Other 71 Markets: <b>6.98%</b><br>Closest Musical Twin: <b>Slovakia (39.1%)</b><br>Longest-Charting Track: Brick na brick · Hard Rico (83 wks)","<b>Germany (DE)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>17.8%</b><br>1-Country Domestic Share: <b>8.0%</b> (<=3 markets: 37.8%)<br>Mean Similarity to Other 71 Markets: <b>8.52%</b><br>Closest Musical Twin: <b>Austria (56.1%)</b><br>Longest-Charting Track: BIRDS OF A FEATHER · Billie Eilish (57 wks)","<b>Denmark (DK)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>15.2%</b><br>1-Country Domestic Share: <b>67.1%</b> (<=3 markets: 68.8%)<br>Mean Similarity to Other 71 Markets: <b>6.25%</b><br>Closest Musical Twin: <b>United Kingdom (18.4%)</b><br>Longest-Charting Track: Det Modsatte · Mumle (62 wks)","<b>Dominican Republic (DO)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>7.4%</b><br>1-Country Domestic Share: <b>39.0%</b> (<=3 markets: 45.4%)<br>Mean Similarity to Other 71 Markets: <b>5.31%</b><br>Closest Musical Twin: <b>Panama (28.9%)</b><br>Longest-Charting Track: PERRO NEGRO · Bad Bunny, Feid (64 wks)","<b>Ecuador (EC)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.6%</b><br>1-Country Domestic Share: <b>4.1%</b> (<=3 markets: 6.3%)<br>Mean Similarity to Other 71 Markets: <b>9.17%</b><br>Closest Musical Twin: <b>Peru (53.4%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Estonia (EE)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>26.6%</b><br>1-Country Domestic Share: <b>26.5%</b> (<=3 markets: 28.8%)<br>Mean Similarity to Other 71 Markets: <b>10.05%</b><br>Closest Musical Twin: <b>Latvia (39.6%)</b><br>Longest-Charting Track: heikki??? · nublu (71 wks)","<b>Egypt (EG)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>0.7%</b><br>1-Country Domestic Share: <b>92.8%</b> (<=3 markets: 98.6%)<br>Mean Similarity to Other 71 Markets: <b>0.33%</b><br>Closest Musical Twin: <b>Saudi Arabia (1.4%)</b><br>Longest-Charting Track: البخت · Wegz (86 wks)","<b>Spain (ES)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>8.4%</b><br>1-Country Domestic Share: <b>36.8%</b> (<=3 markets: 45.7%)<br>Mean Similarity to Other 71 Markets: <b>5.21%</b><br>Closest Musical Twin: <b>Venezuela (26.9%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (71 wks)","<b>Finland (FI)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>5.9%</b><br>1-Country Domestic Share: <b>84.8%</b> (<=3 markets: 85.5%)<br>Mean Similarity to Other 71 Markets: <b>3.02%</b><br>Closest Musical Twin: <b>Estonia (7.2%)</b><br>Longest-Charting Track: Taulut (feat. Costi) · HUGO, Costi (45 wks)","<b>France (FR)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>9.7%</b><br>1-Country Domestic Share: <b>26.0%</b> (<=3 markets: 51.2%)<br>Mean Similarity to Other 71 Markets: <b>4.93%</b><br>Closest Musical Twin: <b>Luxembourg (27.3%)</b><br>Longest-Charting Track: FLASHBACK · Favé, Gazo (66 wks)","<b>United Kingdom (GB)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>41.0%</b><br>1-Country Domestic Share: <b>1.6%</b> (<=3 markets: 7.1%)<br>Mean Similarity to Other 71 Markets: <b>11.93%</b><br>Closest Musical Twin: <b>Ireland (62.5%)</b><br>Longest-Charting Track: Stick Season · Noah Kahan (68 wks)","<b>Greece (GR)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>1.7%</b><br>1-Country Domestic Share: <b>95.0%</b> (<=3 markets: 95.0%)<br>Mean Similarity to Other 71 Markets: <b>1.06%</b><br>Closest Musical Twin: <b>Switzerland (2.2%)</b><br>Longest-Charting Track: ISOS · Sicario (74 wks)","<b>Guatemala (GT)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.3%</b><br>1-Country Domestic Share: <b>0.1%</b> (<=3 markets: 13.5%)<br>Mean Similarity to Other 71 Markets: <b>7.23%</b><br>Closest Musical Twin: <b>Honduras (52.2%)</b><br>Longest-Charting Track: Y LLORO · Junior H (79 wks)","<b>Hong Kong (HK)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>9.6%</b><br>1-Country Domestic Share: <b>58.1%</b> (<=3 markets: 59.5%)<br>Mean Similarity to Other 71 Markets: <b>4.66%</b><br>Closest Musical Twin: <b>Taiwan (20.3%)</b><br>Longest-Charting Track: 岩巉 · Keung To (81 wks)","<b>Honduras (HN)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>13.0%</b><br>1-Country Domestic Share: <b>0.8%</b> (<=3 markets: 3.0%)<br>Mean Similarity to Other 71 Markets: <b>9.50%</b><br>Closest Musical Twin: <b>El Salvador (68.8%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (86 wks)","<b>Hungary (HU)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>14.0%</b><br>1-Country Domestic Share: <b>70.0%</b> (<=3 markets: 70.0%)<br>Mean Similarity to Other 71 Markets: <b>6.23%</b><br>Closest Musical Twin: <b>Switzerland (17.1%)</b><br>Longest-Charting Track: Mind1 · Azahriah, DESH (81 wks)","<b>Indonesia (ID)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.0%</b><br>1-Country Domestic Share: <b>55.2%</b> (<=3 markets: 85.3%)<br>Mean Similarity to Other 71 Markets: <b>2.22%</b><br>Closest Musical Twin: <b>Malaysia (18.1%)</b><br>Longest-Charting Track: Selamat (Selamat Tinggal) · Virgoun, Audy (87 wks)","<b>Ireland (IE)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>34.4%</b><br>1-Country Domestic Share: <b>4.3%</b> (<=3 markets: 10.0%)<br>Mean Similarity to Other 71 Markets: <b>10.90%</b><br>Closest Musical Twin: <b>United Kingdom (62.5%)</b><br>Longest-Charting Track: Stick Season · Noah Kahan (87 wks)","<b>Israel (IL)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>10.0%</b><br>1-Country Domestic Share: <b>80.4%</b> (<=3 markets: 80.5%)<br>Mean Similarity to Other 71 Markets: <b>4.53%</b><br>Closest Musical Twin: <b>Luxembourg (9.9%)</b><br>Longest-Charting Track: היי בייב · Tuna (65 wks)","<b>India (IN)</b> · South Asia<br>Global Top-50 Overlap (Jaccard): <b>1.0%</b><br>1-Country Domestic Share: <b>29.8%</b> (<=3 markets: 96.9%)<br>Mean Similarity to Other 71 Markets: <b>1.02%</b><br>Closest Musical Twin: <b>Pakistan (28.4%)</b><br>Longest-Charting Track: Satranga (From \"ANIMAL\") · Arijit Singh, Shreyas Puranik, Siddharth - Garima (84 wks)","<b>Iceland (IS)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>16.2%</b><br>1-Country Domestic Share: <b>64.7%</b> (<=3 markets: 65.4%)<br>Mean Similarity to Other 71 Markets: <b>6.56%</b><br>Closest Musical Twin: <b>United Kingdom (18.3%)</b><br>Longest-Charting Track: Dvel ég í draumahöll · Hafdís Huld (86 wks)","<b>Italy (IT)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>4.6%</b><br>1-Country Domestic Share: <b>81.5%</b> (<=3 markets: 90.1%)<br>Mean Similarity to Other 71 Markets: <b>2.08%</b><br>Closest Musical Twin: <b>Switzerland (5.0%)</b><br>Longest-Charting Track: Si Antes Te Hubiera Conocido · KAROL G (38 wks)","<b>Japan (JP)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>2.2%</b><br>1-Country Domestic Share: <b>81.3%</b> (<=3 markets: 86.3%)<br>Mean Similarity to Other 71 Markets: <b>1.09%</b><br>Closest Musical Twin: <b>Taiwan (5.9%)</b><br>Longest-Charting Track: ケセラセラ · Mrs. GREEN APPLE (87 wks)","<b>South Korea (KR)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.7%</b><br>1-Country Domestic Share: <b>30.6%</b> (<=3 markets: 40.9%)<br>Mean Similarity to Other 71 Markets: <b>3.83%</b><br>Closest Musical Twin: <b>Taiwan (20.2%)</b><br>Longest-Charting Track: 3D (feat. Jack Harlow) · Jung Kook, Jack Harlow (87 wks)","<b>Kazakhstan (KZ)</b> · Central Asia<br>Global Top-50 Overlap (Jaccard): <b>11.7%</b><br>1-Country Domestic Share: <b>51.9%</b> (<=3 markets: 61.5%)<br>Mean Similarity to Other 71 Markets: <b>4.29%</b><br>Closest Musical Twin: <b>Saudi Arabia (16.4%)</b><br>Longest-Charting Track: I Wanna Be Yours · Arctic Monkeys (87 wks)","<b>Lithuania (LT)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>23.1%</b><br>1-Country Domestic Share: <b>41.0%</b> (<=3 markets: 42.5%)<br>Mean Similarity to Other 71 Markets: <b>8.88%</b><br>Closest Musical Twin: <b>Latvia (33.2%)</b><br>Longest-Charting Track: Melodramos · Rokas Yan, Evgenya Redko (76 wks)","<b>Luxembourg (LU)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>29.2%</b><br>1-Country Domestic Share: <b>3.3%</b> (<=3 markets: 11.6%)<br>Mean Similarity to Other 71 Markets: <b>11.64%</b><br>Closest Musical Twin: <b>Switzerland (55.0%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (81 wks)","<b>Latvia (LV)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>29.1%</b><br>1-Country Domestic Share: <b>18.5%</b> (<=3 markets: 21.7%)<br>Mean Similarity to Other 71 Markets: <b>10.38%</b><br>Closest Musical Twin: <b>Estonia (39.6%)</b><br>Longest-Charting Track: DEGVIELA · Singapūras Satīns (80 wks)","<b>Morocco (MA)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>3.2%</b><br>1-Country Domestic Share: <b>83.7%</b> (<=3 markets: 86.3%)<br>Mean Similarity to Other 71 Markets: <b>1.88%</b><br>Closest Musical Twin: <b>Luxembourg (4.2%)</b><br>Longest-Charting Track: Qui sait ? (feat. ElGrandeToto) · Niro, ElGrandeToto (83 wks)","<b>Mexico (MX)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.1%</b><br>1-Country Domestic Share: <b>13.9%</b> (<=3 markets: 37.2%)<br>Mean Similarity to Other 71 Markets: <b>4.48%</b><br>Closest Musical Twin: <b>Guatemala (49.5%)</b><br>Longest-Charting Track: Y LLORO · Junior H (82 wks)","<b>Malaysia (MY)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>19.4%</b><br>1-Country Domestic Share: <b>12.2%</b> (<=3 markets: 37.4%)<br>Mean Similarity to Other 71 Markets: <b>6.28%</b><br>Closest Musical Twin: <b>Singapore (35.1%)</b><br>Longest-Charting Track: Tak Segampang Itu · Anggi Marito (85 wks)","<b>Nigeria (NG)</b> · Sub-Saharan Africa<br>Global Top-50 Overlap (Jaccard): <b>0.4%</b><br>1-Country Domestic Share: <b>95.3%</b> (<=3 markets: 98.4%)<br>Mean Similarity to Other 71 Markets: <b>0.21%</b><br>Closest Musical Twin: <b>South Africa (1.2%)</b><br>Longest-Charting Track: WOTOWOTO SEASONING (feat. Black Sherif) · ODUMODUBLVCK, Black Sherif (67 wks)","<b>Nicaragua (NI)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>13.0%</b><br>1-Country Domestic Share: <b>0.7%</b> (<=3 markets: 3.2%)<br>Mean Similarity to Other 71 Markets: <b>9.08%</b><br>Closest Musical Twin: <b>Honduras (65.9%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (86 wks)","<b>Netherlands (NL)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>20.0%</b><br>1-Country Domestic Share: <b>34.8%</b> (<=3 markets: 44.9%)<br>Mean Similarity to Other 71 Markets: <b>8.30%</b><br>Closest Musical Twin: <b>Belgium (34.0%)</b><br>Longest-Charting Track: Hier Mag Alles · Donnie, Marco Schuitmaker (78 wks)","<b>Norway (NO)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>23.9%</b><br>1-Country Domestic Share: <b>35.7%</b> (<=3 markets: 45.1%)<br>Mean Similarity to Other 71 Markets: <b>8.89%</b><br>Closest Musical Twin: <b>United Kingdom (28.5%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (75 wks)","<b>New Zealand (NZ)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>37.1%</b><br>1-Country Domestic Share: <b>3.3%</b> (<=3 markets: 8.0%)<br>Mean Similarity to Other 71 Markets: <b>11.00%</b><br>Closest Musical Twin: <b>Australia (62.1%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (87 wks)","<b>Panama (PA)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>11.9%</b><br>1-Country Domestic Share: <b>19.8%</b> (<=3 markets: 21.7%)<br>Mean Similarity to Other 71 Markets: <b>9.00%</b><br>Closest Musical Twin: <b>Costa Rica (50.3%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (80 wks)","<b>Peru (PE)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>12.6%</b><br>1-Country Domestic Share: <b>4.7%</b> (<=3 markets: 8.0%)<br>Mean Similarity to Other 71 Markets: <b>9.79%</b><br>Closest Musical Twin: <b>Ecuador (53.4%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (80 wks)","<b>Philippines (PH)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>11.3%</b><br>1-Country Domestic Share: <b>61.5%</b> (<=3 markets: 74.0%)<br>Mean Similarity to Other 71 Markets: <b>3.82%</b><br>Closest Musical Twin: <b>United Arab Emirates (14.1%)</b><br>Longest-Charting Track: Tingin · Cup of Joe, Janine (87 wks)","<b>Pakistan (PK)</b> · South Asia<br>Global Top-50 Overlap (Jaccard): <b>1.8%</b><br>1-Country Domestic Share: <b>27.5%</b> (<=3 markets: 95.2%)<br>Mean Similarity to Other 71 Markets: <b>1.43%</b><br>Closest Musical Twin: <b>India (28.4%)</b><br>Longest-Charting Track: Wishes · Hasan Raheem, Umair, Talwiinder (87 wks)","<b>Poland (PL)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>13.8%</b><br>1-Country Domestic Share: <b>68.1%</b> (<=3 markets: 68.5%)<br>Mean Similarity to Other 71 Markets: <b>6.12%</b><br>Closest Musical Twin: <b>Switzerland (15.6%)</b><br>Longest-Charting Track: MILLIE WALKY · bambi, charlie moncler (64 wks)","<b>Portugal (PT)</b> · S. Europe<br>Global Top-50 Overlap (Jaccard): <b>19.0%</b><br>1-Country Domestic Share: <b>32.1%</b> (<=3 markets: 63.7%)<br>Mean Similarity to Other 71 Markets: <b>7.35%</b><br>Closest Musical Twin: <b>Luxembourg (18.7%)</b><br>Longest-Charting Track: Alô · Dillaz, Plutonio (70 wks)","<b>Paraguay (PY)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>9.9%</b><br>1-Country Domestic Share: <b>9.2%</b> (<=3 markets: 13.2%)<br>Mean Similarity to Other 71 Markets: <b>8.01%</b><br>Closest Musical Twin: <b>Bolivia (53.2%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (79 wks)","<b>Romania (RO)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>10.0%</b><br>1-Country Domestic Share: <b>76.6%</b> (<=3 markets: 77.0%)<br>Mean Similarity to Other 71 Markets: <b>4.62%</b><br>Closest Musical Twin: <b>Latvia (12.0%)</b><br>Longest-Charting Track: SUNETE 2 · andrei, DZWS, BEN (67 wks)","<b>Saudi Arabia (SA)</b> · MENA<br>Global Top-50 Overlap (Jaccard): <b>24.1%</b><br>1-Country Domestic Share: <b>26.9%</b> (<=3 markets: 33.9%)<br>Mean Similarity to Other 71 Markets: <b>7.42%</b><br>Closest Musical Twin: <b>United Arab Emirates (27.1%)</b><br>Longest-Charting Track: One Of The Girls (with JENNIE, Lily Rose Depp) · The Weeknd, JENNIE, Lily-Rose Depp (77 wks)","<b>Sweden (SE)</b> · Nordics<br>Global Top-50 Overlap (Jaccard): <b>16.1%</b><br>1-Country Domestic Share: <b>52.3%</b> (<=3 markets: 62.9%)<br>Mean Similarity to Other 71 Markets: <b>6.74%</b><br>Closest Musical Twin: <b>Norway (23.5%)</b><br>Longest-Charting Track: Babblarnas vaggvisa · Babblarna (84 wks)","<b>Singapore (SG)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>29.0%</b><br>1-Country Domestic Share: <b>2.7%</b> (<=3 markets: 12.2%)<br>Mean Similarity to Other 71 Markets: <b>9.03%</b><br>Closest Musical Twin: <b>Malaysia (35.1%)</b><br>Longest-Charting Track: Seven (feat. Latto) (Explicit Ver.) · Jung Kook, Latto (85 wks)","<b>Slovakia (SK)</b> · W. & C. Europe<br>Global Top-50 Overlap (Jaccard): <b>18.5%</b><br>1-Country Domestic Share: <b>21.6%</b> (<=3 markets: 52.7%)<br>Mean Similarity to Other 71 Markets: <b>8.34%</b><br>Closest Musical Twin: <b>Czechia (39.1%)</b><br>Longest-Charting Track: Sunset · Separ, Jerry Lee, P T K (87 wks)","<b>El Salvador (SV)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>12.7%</b><br>1-Country Domestic Share: <b>0.1%</b> (<=3 markets: 1.5%)<br>Mean Similarity to Other 71 Markets: <b>9.61%</b><br>Closest Musical Twin: <b>Honduras (68.8%)</b><br>Longest-Charting Track: LA CANCIÓN · J Balvin, Bad Bunny (84 wks)","<b>Thailand (TH)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>6.8%</b><br>1-Country Domestic Share: <b>67.4%</b> (<=3 markets: 68.9%)<br>Mean Similarity to Other 71 Markets: <b>3.17%</b><br>Closest Musical Twin: <b>Singapore (11.7%)</b><br>Longest-Charting Track: 3D (feat. Jack Harlow) · Jung Kook, Jack Harlow (82 wks)","<b>Türkiye (TR)</b> · MENA / Eurasia<br>Global Top-50 Overlap (Jaccard): <b>0.4%</b><br>1-Country Domestic Share: <b>97.4%</b> (<=3 markets: 99.0%)<br>Mean Similarity to Other 71 Markets: <b>0.31%</b><br>Closest Musical Twin: <b>Saudi Arabia (0.6%)</b><br>Longest-Charting Track: aklına ben gelicem · BLOK3 (75 wks)","<b>Taiwan (TW)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>8.0%</b><br>1-Country Domestic Share: <b>29.2%</b> (<=3 markets: 49.3%)<br>Mean Similarity to Other 71 Markets: <b>4.21%</b><br>Closest Musical Twin: <b>Singapore (23.4%)</b><br>Longest-Charting Track: Love Me Again · V (83 wks)","<b>Ukraine (UA)</b> · E. Europe & Baltics<br>Global Top-50 Overlap (Jaccard): <b>8.6%</b><br>1-Country Domestic Share: <b>47.3%</b> (<=3 markets: 65.7%)<br>Mean Similarity to Other 71 Markets: <b>4.03%</b><br>Closest Musical Twin: <b>Belarus (16.0%)</b><br>Longest-Charting Track: Силуети · SadSvit, СТРУКТУРА ЩАСТЯ (87 wks)","<b>United States (US)</b> · Anglophone<br>Global Top-50 Overlap (Jaccard): <b>40.2%</b><br>1-Country Domestic Share: <b>2.0%</b> (<=3 markets: 9.0%)<br>Mean Similarity to Other 71 Markets: <b>10.91%</b><br>Closest Musical Twin: <b>Canada (62.7%)</b><br>Longest-Charting Track: Lose Control · Teddy Swims (70 wks)","<b>Uruguay (UY)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>6.5%</b><br>1-Country Domestic Share: <b>12.2%</b> (<=3 markets: 50.4%)<br>Mean Similarity to Other 71 Markets: <b>4.49%</b><br>Closest Musical Twin: <b>Argentina (58.9%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (74 wks)","<b>Venezuela (VE)</b> · Latin America<br>Global Top-50 Overlap (Jaccard): <b>10.5%</b><br>1-Country Domestic Share: <b>6.4%</b> (<=3 markets: 11.5%)<br>Mean Similarity to Other 71 Markets: <b>8.70%</b><br>Closest Musical Twin: <b>Costa Rica (51.0%)</b><br>Longest-Charting Track: LUNA · Feid, ATL Jacob (81 wks)","<b>Vietnam (VN)</b> · East & SE Asia<br>Global Top-50 Overlap (Jaccard): <b>4.0%</b><br>1-Country Domestic Share: <b>81.2%</b> (<=3 markets: 81.2%)<br>Mean Similarity to Other 71 Markets: <b>2.04%</b><br>Closest Musical Twin: <b>South Korea (9.1%)</b><br>Longest-Charting Track: Seven (feat. Latto) (Explicit Ver.) · Jung Kook, Latto (85 wks)","<b>South Africa (ZA)</b> · Sub-Saharan Africa<br>Global Top-50 Overlap (Jaccard): <b>9.5%</b><br>1-Country Domestic Share: <b>75.7%</b> (<=3 markets: 78.7%)<br>Mean Similarity to Other 71 Markets: <b>3.91%</b><br>Closest Musical Twin: <b>United Kingdom (10.3%)</b><br>Longest-Charting Track: Paris · Mthandeni SK, Lwah Ndlunkulu (68 wks)"],"visible":false,"z":[10.59,4.66,10.46,11.44,10.82,6.09,9.07,1.09,1.26,11.82,11.87,5.87,7.13,9.99,6.98,8.52,6.25,5.31,9.17,10.05,0.33,5.21,3.02,4.93,11.93,1.06,7.23,4.66,9.5,6.23,2.22,10.9,4.53,1.02,6.56,2.08,1.09,3.83,4.29,8.88,11.64,10.38,1.88,4.48,6.28,0.21,9.08,8.3,8.89,11.0,9.0,9.79,3.82,1.43,6.12,7.35,8.01,4.62,7.42,6.74,9.03,8.34,9.61,3.17,0.31,4.21,4.03,10.91,4.49,8.7,2.04,3.91],"zmax":13,"zmin":0,"type":"choropleth"}],"layout":{"geo":{"projection_type":"natural earth","projection_scale":1,"center":{"lon":0,"lat":8},"showframe":false,"showcoastlines":true,"coastlinecolor":"#CBD5E0","showcountries":true,"countrycolor":"#E2E8F0","landcolor":"#F1F5F9","oceancolor":"#FFFFFF","showocean":true,"lataxis_range":[-55,72],"lonaxis_range":[-180,180]},"margin":{"l":4,"r":4,"t":8,"b":8},"height":490,"paper_bgcolor":"#FFFFFF"}}/* FIG5_SPEC_END */;
+  var subtitles = [
+    "Metric: Weekly Jaccard overlap with Spotify Global Top 50 (CA & GB: 41.0% vs. Türkiye & Nigeria: 0.4%)",
+    "Metric: Share of weekly Top-50 entries charting ONLY in that single country (Türkiye: 97.4%, Nigeria: 95.3%, Japan: 81.3%)",
+    "Metric: Average weekly pairwise Jaccard similarity across all 71 other national markets (global mean: 6.4%)"
+  ];
+  var subEl = document.getElementById("fig5-subtitle");
+  var metricBtns = document.querySelectorAll("#fig-5 .map-btn[data-metric]");
+  var resetBtn = document.getElementById("fig5-reset");
+
+  if (figSpec && window.Plotly) {
+    // Dark theme for the page (data, locations and hover text are untouched)
+    (function applyDarkTheme(spec) {
+      var L = spec.layout, G = L.geo;
+      G.coastlinecolor = "#2b312d"; G.countrycolor = "#2b312d";
+      G.landcolor = "#161a17"; G.oceancolor = "#0d100e"; G.bgcolor = "#0d100e";
+      L.paper_bgcolor = "#0d100e"; L.plot_bgcolor = "#0d100e";
+      L.font = { family: "IBM Plex Mono, ui-monospace, monospace", color: "#a1a1aa", size: 12 };
+      var greens = [[0, "#1c2a22"], [0.25, "#14532d"], [0.5, "#15803d"], [0.75, "#1DB954"], [1, "#b6f5cd"]];
+      spec.data.forEach(function (t) {
+        t.colorscale = greens;
+        t.marker = { line: { color: "#0d100e", width: 0.6 } };
+        t.hoverlabel = { bgcolor: "#181818", bordercolor: "#3a3f3b", font: { color: "#ecece9", size: 12 } };
+        if (t.colorbar) {
+          t.colorbar.tickfont = { color: "#a1a1aa" };
+          t.colorbar.outlinewidth = 0;
+          if (t.colorbar.title && t.colorbar.title.font) t.colorbar.title.font.color = "#a1a1aa";
+        }
+      });
+    })(figSpec);
+
+    Plotly.newPlot(container, figSpec.data, figSpec.layout, {
+      responsive: true,
+      displaylogo: false,
+      modeBarButtonsToRemove: ["lasso2d", "select2d"]
+    });
+
+    metricBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-metric"), 10);
+        var vis = figSpec.data.map(function (_, i) { return i === idx; });
+        Plotly.restyle(container, { visible: vis });
+        if (subEl && subtitles[idx]) {
+          subEl.textContent = subtitles[idx];
+        }
+        metricBtns.forEach(function (b) {
+          var isAct = b === btn;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-pressed", isAct ? "true" : "false");
+        });
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        Plotly.relayout(container, {
+          "geo.projection.scale": 1,
+          "geo.center.lon": 0,
+          "geo.center.lat": 8,
+          "geo.lataxis.range": [-55, 72],
+          "geo.lonaxis.range": [-180, 180]
+        });
+      });
+    }
+  } else {
+    container.innerHTML = '<iframe src="visuals/fig5_interactive_global_map.html" style="width:100%;height:520px;border:0;" title="Interactive World Map"></iframe>';
+  }
+})();
+</script>
+
+<!-- Scroll-triggered reveal: content is visible by default; only hidden while this script is running -->
+<script>
+(function () {
+  var root = document.documentElement;
+  var items = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  function showAll() { items.forEach(function (el) { el.classList.add("is-visible"); }); }
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) { showAll(); return; }
+
+  var fired = false;
+  var io = new IntersectionObserver(function (entries) {
+    fired = true;
+    entries.forEach(function (entry) {
+      var r = entry.boundingClientRect;
+      // reveal when entering, and also when already scrolled past (fast scrolling / anchor jumps)
+      if (entry.isIntersecting || r.bottom < 0) {
+        entry.target.classList.add("is-visible");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+
+  items.forEach(function (el) { io.observe(el); });
+
+  // Safety nets: never leave content hidden
+  window.addEventListener("hashchange", function () {
+    var t = document.getElementById(location.hash.slice(1));
+    if (t) { t.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("is-visible"); }); }
+  });
+  setTimeout(function () { if (!fired) showAll(); }, 2500);
+})();
+</script>
+<noscript><style>.js .reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+</body>
+</html>
