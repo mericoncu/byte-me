@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121212">
+<title>Disposable Hits, Global Sounds: Music Under Platform Capitalism · Team byte-me</title>
+<meta name="description" content="Did streaming make hits disposable and the world's taste the same? A data story from 63 years of the Billboard Hot 100 and 20 months of Spotify charts in 72 countries.">
+<link rel="preload" href="assets/fonts/archivo-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/figtree-var.woff" as="font" type="font/woff" crossorigin>
+<style>
+/* ===================================================================
+   Fonts (self-hosted, SIL Open Font License: see assets/fonts/)
+   =================================================================== */
+@font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-var.woff") format("woff");
+  font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("assets/fonts/figtree-var.woff") format("woff");
+  font-weight: 300 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("assets/fonts/figtree-italic-var.woff") format("woff");
+  font-weight: 300 900; font-style: italic; font-display: swap; }
+
+/* ===================================================================
+   Tokens
+   =================================================================== */
+:root {
+  --bg: #121212;          /* Spotify base */
+  --raise: #181818;
+  --raise-2: #232323;
+  --line: #2c2c2c;
+  --ink: #f4f4f1;
+  --body: #d0d0cc;
+  --muted: #a9a9a6;
+  --green: #1db954;
+  --green-hi: #1ed760;
+  --violet: #8b7cf6;      /* 1990-2004 debuts in every chart */
+  --xmas: #ff5c5c;
+  --night: #0b1322;
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --measure: 66ch;
+  --wrap: 1120px;
+  --deck-w: clamp(380px, 37vw, 540px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--bg); color: var(--body); font-family: var(--sans);
+  font-size: 18px; line-height: 1.65; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { color: var(--ink); text-decoration-color: rgba(30,215,96,.6); text-underline-offset: 3px; }
+a:hover { color: var(--green-hi); }
+:focus-visible { outline: 2px solid var(--green-hi); outline-offset: 3px; }
+strong, b { color: var(--ink); font-weight: 650; }
+em { color: var(--ink); }
+code { font-size: .88em; color: var(--ink); background: var(--raise-2); padding: 1px 6px; border-radius: 4px; }
+::selection { background: rgba(30,215,96,.32); color: #fff; }
+.skip { position: absolute; left: 12px; top: -60px; background: var(--green); color: #07130b; padding: 8px 14px;
+  border-radius: 999px; font-weight: 700; z-index: 100; text-decoration: none; }
+.skip:focus { top: 12px; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
+.prose > p, .prose > ul { max-width: var(--measure); }
+p { margin: 0 0 1.1em; }
+
+h1, h2, h3 { font-family: var(--display); color: var(--ink); margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2.2rem, 5.4vw, 4.1rem); font-weight: 850; font-stretch: 66%; line-height: .98;
+  letter-spacing: -.01em; margin: 0 0 22px; }
+h3 { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 700; font-stretch: 88%; line-height: 1.15; }
+
+/* ===================================================================
+   The record menu (top right). The rings are the tracks = sections.
+   =================================================================== */
+.deck { position: fixed; z-index: 40; top: 6px; right: max(6px, calc((100vw - 1320px) / 2));
+  width: var(--deck-w); transform-origin: top right; transform: scale(1);
+  transition: transform .45s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+.deck svg { display: block; width: 100%; height: auto; overflow: visible; }
+.deck .hit, .deck .track { pointer-events: auto; }
+.deck.is-compact { transform: scale(var(--s, .3)); }
+@media (hover: hover) {
+  .deck.is-compact:hover { transform: scale(1); transition-delay: .12s; }
+}
+.deck.is-compact:focus-within, .deck.is-open { transform: scale(1); }
+.deck .disc { transform-box: view-box; transform-origin: 270px 280px; animation: spin 26s linear infinite; }
+.deck:hover .disc, .deck:focus-within .disc, .deck.is-open .disc { animation-play-state: paused; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.deck .arm { transform-box: view-box; transform-origin: 560px 58px; transform: rotate(4deg);
+  transition: transform .35s ease-out; }
+.deck .arm.is-dropping { transition: transform 1.6s cubic-bezier(.35,.75,.2,1); }
+.track { cursor: pointer; outline: none; }
+.track .band { fill: rgba(255,255,255,0); transition: fill .2s; }
+.track text { font-family: var(--sans); font-size: 14.5px; font-weight: 600; letter-spacing: .01em;
+  fill: #c8c8c4; transition: fill .2s; }
+.track:hover .band, .track:focus-visible .band { fill: rgba(255,255,255,.07); }
+.track:hover text, .track:focus-visible text { fill: #ffffff; }
+.track:focus-visible .band { stroke: var(--green-hi); stroke-width: 2; }
+.track.is-active .band { fill: rgba(29,185,84,.13); }
+.track.is-active text { fill: var(--green-hi); }
+.now { font-family: var(--sans); fill: #07130b; text-anchor: middle; pointer-events: none; }
+.now .k { font-size: 11px; font-weight: 600; }
+.now .t { font-family: var(--display); font-size: 19px; font-weight: 800; font-stretch: 85%; }
+.deck-hint { margin: -6px 8% 0 0; text-align: right; font-size: 13.5px; line-height: 1.4; color: var(--muted);
+  transition: opacity .2s; }
+.deck.is-compact .deck-hint { opacity: 0; }
+.deck-open { display: none; position: absolute; top: 0; right: 0; width: 100%; aspect-ratio: 1; border: 0;
+  background: transparent; border-radius: 50%; cursor: pointer; pointer-events: auto; }
+@media (hover: none) { .deck.is-compact:not(.is-open) .deck-open { display: block; } }
+.deck-scrim { position: fixed; inset: 0; z-index: 39; background: rgba(0,0,0,.55); opacity: 0;
+  pointer-events: none; transition: opacity .3s; }
+.deck-scrim.on { opacity: 1; pointer-events: auto; }
+
+/* ===================================================================
+   Top bar + hero (Spotify playlist-style colour wash at the top)
+   =================================================================== */
+.hero { position: relative; background:
+  radial-gradient(120% 70% at 85% 0%, rgba(29,185,84,.30), transparent 60%),
+  linear-gradient(180deg, #17402a 0%, #152c1f 30%, var(--bg) 88%); }
+.topbar { display: flex; align-items: center; gap: 14px; padding: 22px 0 0; font-weight: 700; color: var(--ink);
+  letter-spacing: .01em; }
+.topbar .mark { width: 22px; height: 22px; border-radius: 50%; background:
+  radial-gradient(circle, var(--green) 0 30%, #0d0d0d 31% 100%); box-shadow: 0 0 0 1px #2e2e2e; }
+.topbar span { color: var(--muted); font-weight: 500; }
+.hero-copy { max-width: min(640px, calc(100vw - var(--deck-w) - 64px)); padding: 76px 0 88px; }
+.byline-top { font-size: 15px; color: var(--muted); margin: 0 0 18px; }
+h1 { font-size: clamp(3.4rem, 8.4vw, 7.4rem); font-weight: 850; font-stretch: 62%; line-height: .97;
+  letter-spacing: -.012em; margin: 0 0 18px; }
+.sub { font-family: var(--display); font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-stretch: 90%; font-weight: 500;
+  color: var(--ink); margin: 0 0 30px; line-height: 1.2; }
+.dek { font-size: 20px; line-height: 1.55; color: var(--body); margin: 0 0 30px; }
+.verdict { border-top: 1px solid rgba(255,255,255,.16); padding-top: 18px; margin: 0 0 26px; }
+.verdict p { font-size: 17px; margin: 0; }
+.verdict b { color: var(--green-hi); }
+.team { font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+.team b { color: var(--ink); font-weight: 600; }
+
+/* ===================================================================
+   Intro + tracklist
+   =================================================================== */
+section { position: relative; }
+.intro { padding: 40px 0 30px; }
+.intro .lead { font-size: 21px; line-height: 1.6; color: var(--ink); }
+.tracklist { list-style: none; margin: 42px 0 0; padding: 0; border-top: 1px solid var(--line); max-width: 860px; }
+.tracklist li { border-bottom: 1px solid var(--line); }
+.tracklist a { display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: baseline;
+  padding: 16px 12px; text-decoration: none; border-radius: 6px; transition: background .2s; }
+.tracklist a:hover { background: rgba(255,255,255,.05); color: inherit; }
+.tl-side { font-family: var(--display); font-weight: 800; font-stretch: 80%; font-size: 26px; color: var(--green); }
+.tl-title { color: var(--ink); font-weight: 650; font-size: 19px; display: block; }
+.tl-q { color: var(--muted); font-size: 15.5px; display: block; margin-top: 2px; }
+.tl-src { color: var(--muted); font-size: 14px; text-align: right; }
+
+/* ===================================================================
+   Sides
+   =================================================================== */
+.side-head { padding: 120px 0 34px; }
+.side-a .side-head { background: linear-gradient(180deg, transparent 0%, rgba(92,72,190,.34) 22%, rgba(92,72,190,.10) 65%, transparent 100%); }
+.side-b .side-head { background: linear-gradient(180deg, transparent 0%, rgba(29,185,84,.24) 22%, rgba(29,185,84,.07) 65%, transparent 100%); }
+.side-tag { display: flex; align-items: center; gap: 14px; margin: 0 0 26px; }
+.side-tag .disc-ico { width: 46px; height: 46px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle, var(--c, var(--green)) 0 27%, #0c0c0c 28% 100%);
+  box-shadow: 0 0 0 1px #333, inset 0 0 0 9px #161616, inset 0 0 0 10px #262626; }
+.side-tag strong { font-family: var(--display); font-size: 30px; font-stretch: 80%; font-weight: 800; display: block; line-height: 1; }
+.side-tag span { color: var(--muted); font-size: 15.5px; }
+.q-line { font-size: 17px; color: var(--muted); max-width: var(--measure); margin: -6px 0 28px; }
+.q-line b { color: var(--ink); }
+.side-body { padding-bottom: 40px; }
+
+/* Hot 100 chart-sheet rows (Side A) */
+.chart-sheet { max-width: 720px; margin: 34px 0 40px; border-top: 3px solid var(--ink); }
+.cs-head, .cs-row { display: grid; grid-template-columns: 110px 1fr 90px; gap: 18px; align-items: center; }
+.cs-head { font-size: 13px; color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cs-head span:last-child, .cs-val { text-align: right; }
+.cs-row { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cs-year { font-family: var(--display); font-weight: 850; font-stretch: 66%; font-size: 40px; color: var(--ink); line-height: 1; }
+.cs-bar { height: 10px; background: #222; border-radius: 6px; overflow: hidden; }
+.cs-bar i { display: block; height: 100%; width: var(--w); background: #e9e9e4; border-radius: 6px; }
+.cs-row.peak .cs-bar i { background: var(--green); }
+.cs-val { font-family: var(--display); font-weight: 700; font-stretch: 85%; font-size: 30px; color: var(--ink); line-height: 1; }
+.cs-val small { display: block; font-family: var(--sans); font-size: 12.5px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+.cs-note { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+
+/* Figures */
+.fig { margin: 46px 0 50px; }
+.fig-head { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; margin: 0 0 6px; }
+.fig-no { font-size: 13px; font-weight: 700; color: #07130b; background: var(--green); border-radius: 999px;
+  padding: 2px 10px; white-space: nowrap; position: relative; top: -3px; }
+.fig-head h3 { flex: 1 1 420px; max-width: 38ch; }
+.fig-sub { font-size: 15px; color: var(--muted); margin: 6px 0 12px; max-width: 78ch; }
+.chart { width: 100%; min-height: 200px; }
+.chart.loading { display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.fig figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.55; margin-top: 10px; max-width: 92ch;
+  padding-top: 10px; border-top: 1px solid var(--line); }
+.fig figcaption a { color: var(--body); }
+.fig-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.pill { font: 600 14px/1 var(--sans); color: var(--ink); background: #2a2a2a; border: 0; border-radius: 999px;
+  padding: 10px 16px; cursor: pointer; transition: background .2s, color .2s; }
+.pill:hover { background: #333; }
+.pill[aria-pressed="true"] { background: var(--ink); color: #121212; }
+.pill.ghost { background: transparent; box-shadow: inset 0 0 0 1px #3a3a3a; color: var(--body); }
+
+/* Answer to each question */
+.answer { margin: 60px 0 20px; max-width: 900px; }
+.answer .k { font-size: 15px; font-weight: 700; color: var(--green-hi); margin: 0 0 10px; }
+.answer p { font-family: var(--display); font-weight: 600; font-stretch: 92%; font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+  line-height: 1.22; color: var(--ink); margin: 0; }
+
+/* Flip interlude */
+.flip { padding: 90px 0 40px; }
+.flip h2 { font-size: clamp(2rem, 4.6vw, 3.3rem); }
+.timeline { margin: 34px 0 6px; max-width: 920px; }
+.tl-row { position: relative; height: 54px; }
+.tl-bar { position: absolute; top: 26px; height: 14px; border-radius: 7px; }
+.tl-bar.bb { background: var(--violet); }
+.tl-bar.sp { background: var(--green); }
+.tl-lab { position: absolute; top: 0; font-size: 14px; color: var(--ink); white-space: nowrap; font-weight: 600; }
+.tl-lab span { color: var(--muted); font-weight: 500; }
+.tl-axis { position: relative; height: 26px; border-top: 1px solid #3a3a3a; font-size: 12.5px; color: var(--muted); }
+.tl-axis span { position: absolute; top: 6px; transform: translateX(-50%); }
+
+/* Playlist rows (Side B) */
+.playlist { list-style: none; padding: 0; margin: 26px 0 34px; max-width: 760px; }
+.pl-head, .playlist li { display: grid; grid-template-columns: 34px 1fr 160px 64px; gap: 16px; align-items: center; }
+.pl-head { font-size: 13px; color: var(--muted); padding: 0 12px 8px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.playlist li { padding: 10px 12px; border-radius: 6px; }
+.playlist li:hover { background: rgba(255,255,255,.06); }
+.pl-no { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.pl-title { color: var(--ink); font-weight: 600; }
+.pl-title small { display: block; color: var(--muted); font-weight: 500; font-size: 14px; }
+.pl-meter { height: 4px; background: #3a3a3a; border-radius: 2px; overflow: hidden; }
+.pl-meter i { display: block; height: 100%; width: var(--w); background: var(--green); }
+.pl-val { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; }
+.twins { max-width: 760px; margin: 26px 0 0; }
+.spark { max-width: 720px; margin: 10px 0 34px; }
+.spark .fig-sub { margin: 0; }
+
+/* Reach table (Side B2) */
+.reach { width: 100%; max-width: 860px; border-collapse: collapse; margin: 30px 0 34px; font-size: 16px; }
+.reach th { font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; padding: 0 12px 10px;
+  border-bottom: 1px solid var(--line); vertical-align: bottom; }
+.reach th:first-child, .reach td:first-child { text-align: left; }
+.reach td { padding: 16px 12px; text-align: right; color: var(--ink); border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums; }
+.reach td.big { font-family: var(--display); font-size: 34px; font-weight: 850; font-stretch: 66%; line-height: 1; }
+.reach tr.wide td.big { color: var(--green-hi); }
+.reach td small { display: block; color: var(--muted); font-size: 13.5px; font-family: var(--sans); font-weight: 500; }
+
+/* ===================================================================
+   Winter panel (old hits on Spotify today)
+   =================================================================== */
+.winter { position: relative; overflow: hidden; margin: 50px 0 0; padding: 74px 0 70px; color: #d7e0ea;
+  background: radial-gradient(90% 60% at 50% 0%, #1a2a48 0%, var(--night) 62%), var(--night); }
+.winter::before, .winter::after { content: ""; position: absolute; inset: -200px 0 0; pointer-events: none;
+  background-repeat: repeat; }
+.winter::before { opacity: .55; background-size: 190px 190px; animation: snow 46s linear infinite;
+  background-image:
+    radial-gradient(1.6px 1.6px at 20px 30px, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 120px 80px, #fff, transparent 70%),
+    radial-gradient(2px 2px at 70px 150px, rgba(255,255,255,.9), transparent 70%),
+    radial-gradient(1.3px 1.3px at 160px 170px, #fff, transparent 70%); }
+.winter::after { opacity: .3; background-size: 310px 310px; animation: snow 80s linear infinite;
+  background-image:
+    radial-gradient(2.6px 2.6px at 60px 60px, #fff, transparent 70%),
+    radial-gradient(2px 2px at 240px 210px, #fff, transparent 70%); }
+@keyframes snow { to { background-position: 30px 760px, -20px 760px, 10px 760px, 0 760px; } }
+.winter > * { position: relative; z-index: 1; }
+.lights { position: absolute; top: 0; left: 0; width: 100%; height: 40px; z-index: 1; }
+.winter h2 { color: #fff; }
+.winter .fig-sub, .winter figcaption { color: #9fb0c4; }
+.winter .fig figcaption { border-color: #22324d; }
+.winter p { color: #d7e0ea; }
+.winter .fig-no { background: #ffd166; color: #1b1405; }
+.read-hint { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; color: #c4d1df;
+  max-width: 760px; margin: 0 0 14px; padding: 14px 16px; background: rgba(255,255,255,.04); border-radius: 8px; }
+.read-hint b { color: #fff; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
+.dot.x { background: var(--xmas); box-shadow: 0 0 10px 3px rgba(255,92,92,.45); }
+.dot.o { background: #9fb4c9; }
+
+/* ===================================================================
+   Outro + liner notes
+   =================================================================== */
+.outro { padding: 130px 0 80px; background: linear-gradient(180deg, transparent, rgba(29,185,84,.08) 40%, transparent); }
+.outro h2 { font-size: clamp(2.6rem, 7vw, 5.4rem); max-width: 14ch; }
+.verses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin: 46px 0 40px; }
+.verse .s { font-family: var(--display); font-size: 22px; font-weight: 800; font-stretch: 80%; color: var(--green); margin: 0 0 8px; }
+.verse p { font-size: 17.5px; color: var(--body); margin: 0; }
+.verse p b { display: block; color: var(--ink); font-size: 19px; margin-bottom: 6px; }
+.coda { font-family: var(--display); font-size: clamp(1.3rem, 2.4vw, 1.75rem); font-weight: 500; font-stretch: 92%;
+  color: var(--ink); max-width: 40ch; line-height: 1.3; }
+
+.liner { padding: 100px 0 90px; border-top: 1px solid var(--line); background: #0e0e0e; }
+.liner h2 { font-size: clamp(2rem, 4.4vw, 3.2rem); }
+.liner-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 60px; margin-top: 30px; }
+.liner h3 { font-size: 22px; margin: 0 0 14px; }
+.limits { margin: 0; padding: 0; list-style: none; counter-reset: lim; }
+.limits li { counter-increment: lim; position: relative; padding: 0 0 18px 38px; font-size: 16px; line-height: 1.6; }
+.limits li::before { content: counter(lim); position: absolute; left: 0; top: 1px; width: 24px; height: 24px;
+  border-radius: 50%; background: #262626; color: var(--ink); font-size: 13px; font-weight: 700;
+  display: grid; place-items: center; }
+.liner ul.refs { padding-left: 18px; margin: 0 0 30px; font-size: 15.5px; }
+.liner ul.refs li { margin-bottom: 8px; }
+.liner .small { font-size: 15px; }
+.cmds { margin: 0 0 16px; padding-left: 22px; font-size: 15px; line-height: 2; }
+.credits { margin-top: 50px; padding-top: 26px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap;
+  gap: 10px 40px; font-size: 15px; color: var(--muted); }
+.credits b { color: var(--ink); font-weight: 600; }
+
+/* ===================================================================
+   Responsive
+   =================================================================== */
+@media (max-width: 900px) {
+  :root { --deck-w: min(92vw, 440px); }
+  .hero-copy { max-width: none; padding: 64px 0 64px; }
+  .topbar { padding-right: 120px; }
+  .verses { grid-template-columns: 1fr; gap: 26px; }
+  .liner-grid { grid-template-columns: 1fr; gap: 40px; }
+  .deck-hint { display: none; }
+}
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .wrap { padding: 0 18px; }
+  .tracklist a { grid-template-columns: 46px 1fr; }
+  .tl-src { display: none; }
+  .cs-head, .cs-row { grid-template-columns: 78px 1fr 64px; gap: 12px; }
+  .cs-year { font-size: 30px; } .cs-val { font-size: 24px; }
+  .pl-head, .playlist li { grid-template-columns: 24px 1fr 60px; }
+  .pl-meter, .pl-meter-h { display: none; }
+  .topbar span { display: none; }
+  .reach { font-size: 14.5px; }
+  .reach th, .reach td { padding-left: 6px; padding-right: 6px; }
+  .reach td.big { font-size: 26px; }
+  .side-head { padding-top: 90px; }
+}
+
+/* ===================================================================
+   Reduced motion
+   =================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .deck .disc, .winter::before, .winter::after { animation: none; }
+  .deck, .deck .arm, .deck .arm.is-dropping { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#intro">Skip to the story</a>
+
+<!-- ================================================================
+     The record menu: each ring of the record is one part of the story.
+     The record spins; hover it to stop it. The tonearm follows your
+     reading position, from the outer edge (intro) to the label (notes).
+     ================================================================ -->
+<div class="deck-scrim" id="deck-scrim"></div>
+<nav class="deck" id="deck" aria-label="Story sections">
+  <button class="deck-open" id="deck-open" type="button" aria-label="Open the section menu"></button>
+  <svg viewBox="0 0 600 560" role="presentation">
+    <defs>
+      <radialGradient id="vinyl" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#1c1c1c"/><stop offset=".7" stop-color="#121212"/><stop offset="1" stop-color="#0a0a0a"/>
+      </radialGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".33" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".67" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+      </linearGradient>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".6"/>
+      </filter>
+    </defs>
+    <circle class="hit" cx="270" cy="280" r="252" fill="#0b0b0b" filter="url(#shadow)"/>
+    <g class="disc" id="disc">
+      <circle cx="270" cy="280" r="250" fill="url(#vinyl)" stroke="#2b2b2b"/>
+      <g id="rings"></g>
+      <circle cx="270" cy="280" r="74" fill="#1db954"/>
+      <circle cx="270" cy="280" r="74" fill="none" stroke="#0a0a0a" stroke-opacity=".35" stroke-width="2"/>
+      <path id="label-edge" d="M270,216 a64,64 0 1,1 0,128 a64,64 0 1,1 0,-128" fill="none"/>
+      <text font-size="9.5" font-weight="600" fill="#07130b" font-family="Figtree, Arial, sans-serif" letter-spacing=".4">
+        <textPath href="#label-edge">IE 421 Data Science for Engineers · Bilgi 2026 · team byte-me · side A and side B ·</textPath>
+      </text>
+      <circle cx="270" cy="280" r="4.5" fill="#0a0a0a"/>
+    </g>
+    <circle cx="270" cy="280" r="250" fill="url(#sheen)" pointer-events="none"/>
+    <g class="now" id="now">
+      <text class="k" x="270" y="262">Now playing</text>
+      <text class="t" x="270" y="306" id="now-title">Intro</text>
+    </g>
+    <!-- tonearm: drawn pointing down from its pivot, then rotated by script -->
+    <circle cx="560" cy="58" r="34" fill="#1c1c1c" stroke="#333"/>
+    <g class="arm" id="arm">
+      <g transform="translate(560 58)">
+        <rect x="-15" y="-58" width="30" height="34" rx="5" fill="#2e2e2e" stroke="#444"/>
+        <path d="M0,-24 L0,262 Q0,282 -9,296" fill="none" stroke="#b9b9b5" stroke-width="7" stroke-linecap="round"/>
+        <path d="M0,-24 L0,262 Q0,282 -9,296" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+        <g transform="rotate(18 -12 306)"><rect x="-24" y="292" width="24" height="30" rx="3" fill="#1db954"/></g>
+        <circle cx="0" cy="0" r="13" fill="#888"/><circle cx="0" cy="0" r="5" fill="#2a2a2a"/>
+      </g>
+    </g>
+  </svg>
+  <p class="deck-hint">The record is the menu: click a ring to jump.<br>The needle shows where you are.</p>
+</nav>
+
+<!-- ================================================================ HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar"><i class="mark" aria-hidden="true"></i>byte-me <span>IE 421 term project</span></div>
+    <div class="hero-copy">
+      <p class="byline-top">A data story for IE 421, Data Science for Engineers (Theme T4: Culture by the Numbers)</p>
+      <h1>Disposable Hits, Global Sounds</h1>
+      <p class="sub">Music under platform capitalism</p>
+      <p class="dek">Did streaming make hits disposable, and did it make the whole world listen to the same songs? We played 63 years of the Billboard Hot 100 and 20 months of Spotify charts from 72 countries to find out.</p>
+      <div class="verdict">
+        <p><b>Short answer: platforms polarize rather than flatten.</b> In 2015–2020, Top-10 songs lasted a median of 28 weeks (up from 23 in 1990–2004), while songs peaking at No. 51–100 lasted just one week.</p>
+      </div>
+      <p class="team"><b>Team byte-me:</b> Aleyna Cingiler (123203093), Meryem Öncü (125203106), Hakan Yıldırım (122203040), Abdüssamet Tutal (123203085)</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ================================================================ INTRO -->
+<section class="intro" id="intro">
+  <div class="wrap prose">
+    <p class="lead">In 2001, a song that entered the Billboard Hot 100 typically stayed for 20 weeks, long enough to become the sound of a season. By 2020, the typical newcomer was gone after two.</p>
+    <p>The easy explanation is that streaming made music disposable: endless choice, short attention, next song please. A second worry travels with it. If everyone streams from the same few platforms, everyone may end up hearing the same few songs.</p>
+    <p>We tested both ideas with data, and each turned out to be only half true. The half that is false is the interesting one. The story plays like a record: Side A is the American chart, week by week since 1958; Side B is Spotify, in 72 countries at once.</p>
+
+    <ol class="tracklist" aria-label="The three questions">
+      <li><a href="#side-a"><span class="tl-side">A</span>
+        <span><span class="tl-title">Did hits become disposable?</span>
+        <span class="tl-q">Q1. How has the typical lifespan of a hit song on the Billboard Hot 100 changed historically?</span></span>
+        <span class="tl-src">Billboard, 1958–2021</span></a></li>
+      <li><a href="#side-b1"><span class="tl-side">B1</span>
+        <span><span class="tl-title">Does the world listen to the same songs?</span>
+        <span class="tl-q">Q2. How similar are music tastes across countries, and which countries diverge?</span></span>
+        <span class="tl-src">Spotify, 2023–2025</span></a></li>
+      <li><a href="#side-b2"><span class="tl-side">B2</span>
+        <span><span class="tl-title">Does going global make a song last?</span>
+        <span class="tl-q">Q3. How does going global (multi-country presence) shape a song's success and longevity?</span></span>
+        <span class="tl-src">Spotify + Billboard</span></a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================================================================ SIDE A: Q1 -->
+<section class="side-a" id="side-a">
+  <div class="side-head">
+    <div class="wrap">
+      <div class="side-tag"><i class="disc-ico" style="--c: var(--violet)" aria-hidden="true"></i>
+        <div><strong>Side A</strong><span>The Billboard Hot 100, 1958–2021</span></div></div>
+      <h2>Did hits become disposable?</h2>
+      <p class="q-line"><b>Q1.</b> How has the typical lifespan of a hit song on the Billboard Hot 100 changed historically?</p>
+    </div>
+  </div>
+  <div class="wrap side-body prose">
+    <p>Every week since August 1958, Billboard has ranked the 100 most popular songs in the United States. We followed all 29,134 songs that entered the chart between 1958 and 2020 and counted how many weeks each one stayed. That count is a song's lifespan. (Songs that entered in 2021 are left out: the data end in November 2021, before their runs were over.)</p>
+    <p>Here is the whole puzzle in three rows of a chart.</p>
+
+    <div class="chart-sheet" role="table" aria-label="Median weeks on the Hot 100 for new songs">
+      <div class="cs-head" role="row"><span role="columnheader">Debut</span><span role="columnheader">Typical stay of a new song</span><span role="columnheader">Wks on chart</span></div>
+      <div class="cs-row" role="row"><span class="cs-year" role="cell">1960s</span><span class="cs-bar" role="cell"><i style="--w:35%"></i></span><span class="cs-val" role="cell">7</span></div>
+      <div class="cs-row peak" role="row"><span class="cs-year" role="cell">2001</span><span class="cs-bar" role="cell"><i style="--w:100%"></i></span><span class="cs-val" role="cell">20<small>the longest</small></span></div>
+      <div class="cs-row" role="row"><span class="cs-year" role="cell">2020</span><span class="cs-bar" role="cell"><i style="--w:10%"></i></span><span class="cs-val" role="cell">2</span></div>
+      <p class="cs-note">Median weeks on the chart for songs that entered in that year (1960s: all songs of the decade).</p>
+    </div>
+
+    <figure class="fig" id="fig-1">
+      <div class="fig-head"><span class="fig-no">Figure 1</span><h3>The typical song stayed longest in 2001, then its stay shrank to two weeks</h3></div>
+      <p class="fig-sub">Median weeks on the chart for the songs that debuted in each year. The pale band is the 95% bootstrap interval of the median. Hover the line to read any year.</p>
+      <div class="chart" data-fig="fig1" role="img" aria-label="Line chart: the median weeks on the Hot 100 rise from about 7 in the 1960s to 20 for 2001 debuts, then fall to 2 for 2020 debuts."></div>
+      <figcaption>Trend over time. Source: Billboard Hot 100 weekly charts, 1958–2021 (Kaggle, dhruvildave). Data behind the chart: <a href="data/q1_annual_median.csv">q1_annual_median.csv</a>.</figcaption>
+    </figure>
+
+    <p>For forty years the line climbs. A typical 1960s hit stayed 7 weeks; a typical 2001 debut stayed 20. Then the floor falls away, down to 2 weeks for the songs that debuted in 2020.</p>
+    <p>Not all of that is about listeners. Part of the climb is the rulebook. Since 1991 Billboard has used electronic sales data and removes older songs under its "recurrent" rules: in the 1990–2004 data, 23% of songs stop at exactly 20 weeks, the threshold of that rule. And the final fall, from 2015 on, follows Billboard's decision to count on-demand streams (2012) and YouTube plays (2013).</p>
+    <p>So did songs simply lose our attention faster? To find out, look at who disappears.</p>
+
+    <figure class="fig" id="fig-2">
+      <div class="fig-head"><span class="fig-no">Figure 2</span><h3>In the streaming era, two in five new songs were gone within two weeks</h3></div>
+      <p class="fig-sub">How long the songs of two eras stayed on the chart. Each line shows the share of an era's debuts that lasted 1, 2, 3 … weeks. Click an era in the legend to hide it.</p>
+      <div class="chart" data-fig="fig2" role="img" aria-label="Step chart comparing 1990-2004 and 2015-2020 debuts: in 2015-2020, 32% of songs lasted one week; in 1990-2004 almost none did, and 23% stopped at week 20."></div>
+      <figcaption>Distribution. Source: Billboard Hot 100 weekly charts (Kaggle, dhruvildave). Data: <a href="data/q1_lifespan_distribution.csv">q1_lifespan_distribution.csv</a>.</figcaption>
+    </figure>
+
+    <p>Line up the songs that debuted in 1990–2004 against those of 2015–2020. Back then, almost no song left after a week or two: 3% of them did (n = 4,940). In 2015–2020, 43% did (n = 3,042), and one song in three lasted a single week. The tall spike at week 20 in the older era is the recurrent rule leaving its fingerprint.</p>
+    <p>Who are these one-week songs? Many of them arrive together. Since streams count toward the Hot 100, the release week of a big album can push many of its tracks onto the chart at once. In 2015–2020, 34% of all debuts arrived in such an album drop, which we define as three or more songs by the same lead artist entering in the same week. Album-drop songs lasted a median of 1 week. Songs released on their own lasted 11.</p>
+    <p>That raises the real question. If the bottom of the chart became a revolving door, what happened at the top?</p>
+
+    <figure class="fig" id="fig-3">
+      <div class="fig-head"><span class="fig-no">Figure 3</span><h3>Streaming pulled the chart apart: top hits stay longer, the rest vanish</h3></div>
+      <p class="fig-sub">Median weeks on the chart, by the highest position a song reached. Hollow dots: songs that debuted in 1990–2004. Filled dots: 2015–2020. Arrows show the change; whiskers are 95% bootstrap intervals.</p>
+      <div class="fig-tools"><button class="pill ghost" type="button" id="replay3">Replay the split</button></div>
+      <div class="chart" data-fig="fig3" role="img" aria-label="Dot and arrow chart: Top-10 songs went from 23 to 28 weeks, songs peaking at No. 11-50 from 20 to 14 weeks, songs peaking at No. 51-100 from 9 weeks to 1."></div>
+      <figcaption>Comparison across groups. Source: Billboard Hot 100 weekly charts (Kaggle, dhruvildave). Data: <a href="data/q1_tier_medians.csv">q1_tier_medians.csv</a>.</figcaption>
+    </figure>
+
+    <p>Split the songs by how high they climbed, and the picture flips. Songs that reached the Top 10 now stay longer than before: 28 weeks, up from 23. Songs that peaked at No. 51–100 fell from 9 weeks to 1, and the middle sank too, from 20 weeks to 14. Instead of one shorter lifespan for everybody, the chart pulled apart into two poles.</p>
+    <p>One song shows the top pole. The Weeknd's "Blinding Lights" entered the Hot 100 in 2019 and stayed for 90 weeks, in the same years in which one debut in three was gone after a single week.</p>
+
+    <div class="answer">
+      <p class="k">Answer to Q1</p>
+      <p>The typical lifespan collapsed, but not because big hits died. The chart split into a durable top and a fast-turning bottom. Keep that shape in mind: it comes back on Side B.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ FLIP -->
+<section class="flip" id="flip" aria-labelledby="flip-title">
+  <div class="wrap prose">
+    <h2 id="flip-title">Flip the record</h2>
+    <p>Side A covers one country and ends in November 2021. To ask whether the world listens to the same songs, we need a different chart: Spotify's daily Top 50 for 72 countries, plus a Global Top 50, from October 2023 to June 2025.</p>
+    <div class="timeline" role="img" aria-label="Timeline: Billboard data run from August 1958 to November 2021; Spotify data from October 2023 to June 2025; the two do not overlap.">
+      <div class="tl-row">
+        <span class="tl-lab" style="left:0">Side A: Billboard Hot 100 <span>Aug 1958 to Nov 2021, United States</span></span>
+        <span class="tl-bar bb" id="tl-bb"></span>
+      </div>
+      <div class="tl-row">
+        <span class="tl-lab" id="tl-sp-lab" style="right:0">Side B: Spotify Top 50s <span>Oct 2023 to Jun 2025, 72 countries</span></span>
+        <span class="tl-bar sp" id="tl-sp"></span>
+      </div>
+      <div class="tl-axis" id="tl-axis"></div>
+    </div>
+    <p>The two sources never overlap in time, so we never compare their weeks. Side B uses Spotify alone for its first question, and joins the two sources only at the level of songs for the second.</p>
+  </div>
+</section>
+
+<!-- ================================================================ SIDE B1: Q2 -->
+<section class="side-b" id="side-b1">
+  <div class="side-head">
+    <div class="wrap">
+      <div class="side-tag"><i class="disc-ico" style="--c: var(--green)" aria-hidden="true"></i>
+        <div><strong>Side B</strong><span>Spotify Top 50s in 72 countries, 2023–2025</span></div></div>
+      <h2>Does the world listen to the same songs?</h2>
+      <p class="q-line"><b>Q2.</b> How similar are music tastes across countries, and which countries diverge?</p>
+    </div>
+  </div>
+  <div class="wrap side-body prose">
+    <p>Every week for 87 weeks, we laid each country's Top 50 next to the Global Top 50, and next to every other country's, and measured how much they overlap. We use the Jaccard overlap: the songs two charts share, divided by all the songs on either chart. 0% means nothing in common; 100% means identical charts.</p>
+
+    <figure class="fig" id="fig-4">
+      <div class="fig-head"><span class="fig-no">Figure 4</span><h3>English-speaking markets mirror the Global chart; Türkiye and Nigeria barely share a song with it</h3></div>
+      <p class="fig-sub">Switch the map between two views of the same 72 charts. Hover a country for its details; drag to move the map.</p>
+      <div class="fig-tools" role="group" aria-label="Map view">
+        <button class="pill" type="button" data-view="overlap" aria-pressed="true">Overlap with the Global Top 50</button>
+        <button class="pill" type="button" data-view="local" aria-pressed="false">Songs that chart only here</button>
+      </div>
+      <div class="chart" data-fig="fig4" role="img" aria-label="World map of each country's average weekly overlap with the Spotify Global Top 50: about 40% in Canada, the UK, the US and Australia; under 1% in Türkiye, Nigeria, Egypt and India."></div>
+      <figcaption>Advanced figure: choropleth map (interactive). First view: average weekly Jaccard overlap between a country's Spotify Top 50 and the Global Top 50. Second view: share of the songs on a country's chart that reached no other national chart. Grey: not among the 72 national charts. Source: Top Spotify Songs in 73 Countries (Kaggle, asaniczka). Data: <a href="data/q2_country_overlap.csv">q2_country_overlap.csv</a>.</figcaption>
+    </figure>
+
+    <p>Live in Canada or the United Kingdom, and 41% of your chart overlaps with the Global Top 50: about 29 of the 50 songs, every week. Live in Türkiye or Nigeria, and the overlap is 0.4%, less than one song a week. Switch the map to its second view and the same countries light up the other way: in Türkiye, 97% of the songs that reached the national chart reached no other country's chart.</p>
+    <p>So the shared, global layer of music is real, but it is a place on the map: English-speaking and north-western European markets. If taste is not global, what shape does it have? Look at which charts resemble each other most.</p>
+
+    <div class="twins" role="table" aria-label="The five most similar pairs of national charts">
+      <div class="pl-head" role="row"><span role="columnheader">#</span><span role="columnheader">Pair of countries</span><span role="columnheader" class="pl-meter-h"></span><span role="columnheader" style="text-align:right">Overlap</span></div>
+      <ol class="playlist" style="margin-top:0">
+        <li role="row"><span class="pl-no" role="cell">1</span><span class="pl-title" role="cell">Honduras and El Salvador</span><span class="pl-meter" role="cell"><i style="--w:69%"></i></span><span class="pl-val" role="cell">69%</span></li>
+        <li role="row"><span class="pl-no" role="cell">2</span><span class="pl-title" role="cell">Honduras and Nicaragua</span><span class="pl-meter" role="cell"><i style="--w:66%"></i></span><span class="pl-val" role="cell">66%</span></li>
+        <li role="row"><span class="pl-no" role="cell">3</span><span class="pl-title" role="cell">Canada and the United States</span><span class="pl-meter" role="cell"><i style="--w:63%"></i></span><span class="pl-val" role="cell">63%</span></li>
+        <li role="row"><span class="pl-no" role="cell">4</span><span class="pl-title" role="cell">United Kingdom and Ireland</span><span class="pl-meter" role="cell"><i style="--w:63%"></i></span><span class="pl-val" role="cell">63%</span></li>
+        <li role="row"><span class="pl-no" role="cell">5</span><span class="pl-title" role="cell">Nicaragua and El Salvador</span><span class="pl-meter" role="cell"><i style="--w:62%"></i></span><span class="pl-val" role="cell">62%</span></li>
+      </ol>
+    </div>
+    <p>The closest pairs are neighbours that share a language. Across all pairs of countries, the average overlap is only 6.4%.</p>
+    <p>Is taste at least converging? Not within our window. The average overlap with the Global chart was 15.4% in the first three months and 11.6% in the last three. Twenty months are too short to call a long-term trend either way.</p>
+    <div class="spark">
+      <p class="fig-sub">Average weekly overlap of the 72 national charts with the Global Top 50, by month</p>
+      <div class="chart" data-fig="spark" role="img" aria-label="Line chart by month from October 2023 to June 2025: average overlap moves between about 11% and 17%, with no upward trend."></div>
+    </div>
+
+    <div class="answer">
+      <p class="k">Answer to Q2</p>
+      <p>Taste is not global. It is organized in language blocs, and several large markets keep an almost entirely local chart.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ SIDE B2: Q3 -->
+<section class="side-b" id="side-b2">
+  <div class="side-head">
+    <div class="wrap">
+      <div class="side-tag"><i class="disc-ico" style="--c: var(--green)" aria-hidden="true"></i>
+        <div><strong>Side B, track 2</strong><span>Spotify, plus the Hot 100 matched by song</span></div></div>
+      <h2>Does going global make a song last?</h2>
+      <p class="q-line"><b>Q3.</b> How does going global (multi-country presence) shape a song's success and longevity?</p>
+    </div>
+  </div>
+  <div class="wrap side-body prose">
+    <p>If most charts are local, the songs that cross borders are rare, and the question is what crossing does for them. We followed 15,885 Spotify tracks for exactly 180 days after they first appeared on a national chart, and counted how many national charts each one entered in its first 14 days. Measuring reach early stops a song from scoring high on reach just because it stayed around long enough to spread.</p>
+
+    <table class="reach">
+      <caption class="vh">Spotify tracks by reach in their first 14 days</caption>
+      <thead><tr><th scope="col">Reach in the first 14 days</th><th scope="col">Tracks</th><th scope="col">Median days on a chart<br>(of the first 180)</th><th scope="col">Reached a national<br>Top 10</th></tr></thead>
+      <tbody>
+        <tr><td>One country<small>82% of all tracks</small></td><td>13,079</td><td class="big">6</td><td>29%</td></tr>
+        <tr class="wide"><td>More than 20 countries<small>about 1% of all tracks</small></td><td>171</td><td class="big">40</td><td>94%</td></tr>
+      </tbody>
+    </table>
+
+    <p>Four in five tracks never travel: 82% start in a single country and last a median of 6 days. The 171 tracks that reach more than 20 countries within two weeks last a median of 40 days, and 94% of them hit a national Top 10, against 29% of single-country tracks. The link is clear at the extremes but weak overall (Spearman correlation 0.17), because most tracks never leave home.</p>
+    <p>Reach, too, is polarized. Which songs get to travel? Side A and Side B share no weeks, but they do share songs. We matched them by title and lead artist: 431 Hot 100 songs from 1958–2020 appear again on a national Spotify chart in 2023–2025.</p>
+  </div>
+
+  <div class="winter" id="winter">
+    <svg class="lights" id="lights" aria-hidden="true"></svg>
+    <div class="wrap prose">
+      <h2>Old hits, new winter</h2>
+      <p>These 431 songs were durable hits in their day, with a median of 21 weeks on the Hot 100, against 10 for all other songs. Did those long runs buy them a trip around the world today?</p>
+
+      <figure class="fig" id="fig-5">
+        <div class="fig-head"><span class="fig-no">Figure 5</span><h3>A long Billboard run does not buy a trip around the world today</h3></div>
+        <div class="read-hint">
+          <b>How to read</b><span>Each dot is one old Hot 100 song. Further right: more weeks on the Billboard chart back then. Higher up: more countries' Spotify Top 50s in 2023–25.</span>
+          <b>Try</b><span>Click a group in the legend to hide it, double-click to see it alone. Hover a dot for the song.</span>
+        </div>
+        <div class="chart" data-fig="fig5" role="img" aria-label="Scatter plot of 431 old Hot 100 songs: weeks on the Hot 100 against the number of countries whose Spotify Top 50 they reached in 2023-25. There is no clear relationship; Christmas songs sit at the top."></div>
+        <figcaption>Relationship (interactive). Points are spread slightly so that songs with the same values do not hide each other. Source: Billboard Hot 100 (Kaggle, dhruvildave) joined with Top Spotify Songs in 73 Countries (Kaggle, asaniczka) on normalised title and lead artist. Data: <a href="data/q3_billboard_spotify_matches.csv">q3_billboard_spotify_matches.csv</a>.</figcaption>
+      </figure>
+
+      <p>Mostly not. The typical matched song charts in only two countries now, and how long a song lasted on Billboard says almost nothing about how far it travels today (Spearman correlation 0.03). "Blinding Lights" spent 90 weeks on the Hot 100 and reached the charts of 15 countries; "All I Want For Christmas Is You" spent 43 and reached 63.</p>
+      <p>That is the pattern hiding in the top band of the chart. Light it up:</p>
+
+      <figure class="fig" id="fig-6">
+        <div class="fig-head"><span class="fig-no">Figure 6</span><h3>Ten of the sixteen old hits that went global again are Christmas songs</h3></div>
+        <p class="fig-sub">The 16 old Hot 100 songs that reached the Spotify Top 50 in 40 or more countries in 2023–25. Each branch is one song, and its width is the number of countries. <span class="dot x"></span>Green branches with red lights are Christmas songs; <span class="dot o"></span>frosted branches are other songs. Hover a branch for details.</p>
+        <div class="chart" data-fig="fig6" role="img" aria-label="Christmas-tree-shaped bar chart of the 16 old songs on 40 or more national Spotify charts, widest at the bottom: All I Want For Christmas Is You (63 countries), Style and Last Christmas (60), Jingle Bell Rock (57). Ten of the sixteen are Christmas songs."></div>
+        <figcaption>Comparison (interactive). Source and data as in Figure 5; the Christmas flag comes from keywords in the song title.</figcaption>
+      </figure>
+
+      <p>Of the 16 old songs on 40 or more national charts, 10 are Christmas songs, led by Mariah Carey's "All I Want For Christmas Is You" in 63 countries. Five of the other six are Taylor Swift songs, four of them from <em>1989</em>, an album she re-recorded and re-released in October 2023. Our title match counts a re-recording as the old hit (see the liner notes), so for these four songs the version that travels today may well be the 2023 one.</p>
+
+      <div class="answer">
+        <p class="k" style="color:#ffd166">Answer to Q3</p>
+        <p style="color:#fff">Multi-country presence goes with longer and more successful chart runs, but only a small minority of songs ever gets it. For old songs, global reach today is mostly seasonal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ OUTRO -->
+<section class="outro" id="outro">
+  <div class="wrap">
+    <h2>Platforms polarize rather than flatten</h2>
+    <div class="verses">
+      <div class="verse"><p class="s">A</p><p><b>Not every hit became disposable.</b> Streaming made most chart entries disposable and a few hits more durable.</p></div>
+      <div class="verse"><p class="s">B1</p><p><b>The world does not play one playlist.</b> A global layer exists for English-speaking markets, while other markets keep their own charts.</p></div>
+      <div class="verse"><p class="s">B2</p><p><b>Reach is concentrated.</b> A small group of songs crosses borders early and stays, while four in five never leave home.</p></div>
+    </div>
+    <p class="coda">So when a new song drops off the chart after a week, it is not a sign that the hit is dead. It is a sign that the chart now runs at two speeds.</p>
+  </div>
+</section>
+
+<!-- ================================================================ LINER NOTES -->
+<section class="liner" id="liner-notes">
+  <div class="wrap">
+    <h2>Liner notes</h2>
+    <div class="liner-grid">
+      <div>
+        <h3>What this story cannot tell you</h3>
+        <ol class="limits">
+          <li><b>No common time window.</b> Billboard ends in November 2021 and Spotify starts in October 2023. We never compare weeks across sources; the join is at song level only.</li>
+          <li><b>Chart rules shape chart runs.</b> Billboard's recurrent rules (used since 1991; from 2015 to October 2025 a song left the chart after 20 weeks once it fell below No. 50), the admission of songs without a commercial single (December 1998) and the counting of streams (2007, on-demand from 2012) all change lifespans independently of listeners.</li>
+          <li><b>Censoring.</b> Billboard songs that debuted in 2021 are excluded. Spotify tracks already charting in the first 14 days of the data, or first seen less than 180 days before its end, are excluded from Q3.</li>
+          <li><b>One platform, Top 50 only.</b> A national Spotify chart is not a nation's taste. Spotify's share of listening differs by country, and in markets such as Türkiye, India or Nigeria much listening happens on other services. The Global chart is weighted by stream volume, so it leans toward the largest markets.</li>
+          <li><b>Song matching.</b> Songs are matched by normalized title and lead artist. This misses versions with different titles and merges re-recordings with originals (for example Taylor Swift's 2023 re-recordings). Christmas songs are flagged by keywords in the title.</li>
+          <li><b>Association, not causation.</b> Early reach and long runs may both come from the same cause, such as a large label budget or an existing global fan base.</li>
+          <li><b>Ethics.</b> The data are aggregate charts with no personal information. Calling a market "local" or "global" describes chart overlap only; it is not a judgement of quality, and chart data reflect what platforms count and promote.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Sources</h3>
+        <ul class="refs">
+          <li>Dhruvil Dave, <a href="https://www.kaggle.com/datasets/dhruvildave/billboard-the-hot-100-songs">Billboard "The Hot 100" Songs</a>, Kaggle (accessed 17 November 2026).</li>
+          <li>Asaniczka, <a href="https://www.kaggle.com/datasets/asaniczka/top-spotify-songs-in-73-countries-daily-updated">Top Spotify Songs in 73 Countries (Daily Updated)</a>, Kaggle (version ending 11 June 2025, accessed 17 November 2026).</li>
+          <li><a href="https://en.wikipedia.org/wiki/Billboard_Hot_100">Billboard Hot 100</a>, Wikipedia: chart methodology and rule changes.</li>
+          <li>NPR, <a href="https://www.npr.org/sections/therecord/2015/06/05/412037432/how-streaming-services-are-remaking-the-pop-charts">How Streaming Services Are Remaking the Pop Charts</a> (2015).</li>
+          <li><a href="https://en.wikipedia.org/wiki/1989_(Taylor%27s_Version)">1989 (Taylor's Version)</a>, Wikipedia: release date of the re-recording.</li>
+        </ul>
+        <h3>Play it again</h3>
+        <p class="small">From the repository root, in this order:</p>
+        <ol class="cmds">
+          <li><code>pip install -r requirements.txt</code></li>
+          <li><code>python scripts/download_data.py</code></li>
+          <li><code>python scripts/preprocess.py</code></li>
+          <li><code>python scripts/figures.py</code></li>
+          <li><code>python scripts/site_charts.py</code></li>
+        </ol>
+        <p class="small">Every number on this page is written by <code>scripts/figures.py</code> to <code>data/site_numbers.json</code>. The charts are drawn by <code>scripts/site_charts.py</code> from the small tables in <code>data/</code>.</p>
+        <p class="small">Read the <a href="data/README.md">data card</a>, the <a href="AI_USAGE.md">AI usage statement</a> and the <a href="https://github.com/BILGI-IE-421/ie421-2026-2027-1-termproject-byte-me">repository</a>.</p>
+      </div>
+    </div>
+    <div class="credits">
+      <span><b>Team byte-me</b>, IE 421 Data Science for Engineers, İstanbul Bilgi University</span>
+      <span>Aleyna Cingiler (123203093)</span><span>Meryem Öncü (125203106)</span>
+      <span>Hakan Yıldırım (122203040)</span><span>Abdüssamet Tutal (123203085)</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<noscript><p class="wrap" style="padding:20px 32px;color:#ffd166">The charts on this page need JavaScript. The data behind every chart is in the <a href="data/README.md">data folder</a>.</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"></script>
+<script>window.Plotly || document.write('<script src="https://cdn.plot.ly/plotly-4.1.1.min.js"><\/script>');</script>
+<script src="visuals/site_charts.js"></script>
+<script>
+/* =====================================================================
+   1. The record menu
+   ===================================================================== */
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var deck = document.getElementById("deck");
+  var rings = document.getElementById("rings");
+  var arm = document.getElementById("arm");
+  var nowTitle = document.getElementById("now-title");
+  var scrim = document.getElementById("deck-scrim");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var C = { x: 270, y: 280 };            // record centre
+  var P = { x: 560, y: 58 };             // tonearm pivot
+  var TIP = { x: -15, y: 318 };          // needle tip, in the arm's own coordinates
+  var OUTER = 244, INNER = 86;           // the playable area of the record
+  var TRACKS = [
+    { id: "intro",       short: "Intro",       label: "Intro: two ideas about streaming" },
+    { id: "side-a",      short: "Side A",      label: "Side A: Did hits become disposable?" },
+    { id: "flip",        short: "Side B1",     label: "Side B1: Does the world listen to the same songs?" },
+    { id: "side-b2",     short: "Side B2",     label: "Side B2: Does going global make a song last?" },
+    { id: "outro",       short: "Outro",       label: "Outro: platforms polarize" },
+    { id: "liner-notes", short: "Liner notes", label: "Liner notes: limits, sources, credits" }
+  ];
+  var W = (OUTER - INNER) / TRACKS.length;
+
+  function arc(r) { return "M" + C.x + "," + (C.y - r) + " a" + r + "," + r + " 0 1,1 0," + 2 * r + " a" + r + "," + r + " 0 1,1 0," + -2 * r; }
+  // the label path goes round twice, so a label that starts late on the ring is never cut off
+  function arc2(r) { return arc(r) + " a" + r + "," + r + " 0 1,1 0," + 2 * r + " a" + r + "," + r + " 0 1,1 0," + -2 * r; }
+  function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  // Build one ring per section: grooves, a clickable band and its name written around it.
+  TRACKS.forEach(function (t, i) {
+    var outer = OUTER - i * W, inner = outer - W, mid = (outer + inner) / 2;
+    var a = el("a", { "class": "track", href: "#" + t.id, "aria-label": t.label });
+    a.appendChild(el("path", { "class": "band", d: arc(outer) + " " + arc(inner), "fill-rule": "evenodd" }));
+    [0.18, 0.82].forEach(function (f) {
+      a.appendChild(el("circle", { cx: C.x, cy: C.y, r: inner + W * f, fill: "none", stroke: "#fff", "stroke-opacity": ".045", "pointer-events": "none" }));
+    });
+    a.appendChild(el("circle", { cx: C.x, cy: C.y, r: inner, fill: "none", stroke: "#000", "stroke-opacity": ".9", "stroke-width": "2.4", "pointer-events": "none" }));
+    var pathId = "ring-path-" + i;
+    rings.appendChild(el("path", { id: pathId, d: arc2(mid - 5), fill: "none" }));
+    var text = el("text", { "pointer-events": "none" });
+    var tp = el("textPath", { href: "#" + pathId, startOffset: (i * 9) % 50 + "%" });
+    tp.textContent = t.label;
+    text.appendChild(tp);
+    a.appendChild(text);
+    a.addEventListener("click", close);
+    a.addEventListener("mouseenter", function () { nowTitle.textContent = t.short; });
+    a.addEventListener("focus", function () { nowTitle.textContent = t.short; });
+    a.addEventListener("mouseleave", function () { nowTitle.textContent = TRACKS[current].short; });
+    rings.appendChild(a);
+    t.el = a;
+  });
+
+  // Where is the needle when the arm is turned by phi degrees?
+  function tipAt(phi) {
+    var r = phi * Math.PI / 180;
+    return { x: P.x + TIP.x * Math.cos(r) - TIP.y * Math.sin(r), y: P.y + TIP.x * Math.sin(r) + TIP.y * Math.cos(r) };
+  }
+  // Turn the arm until the needle sits at distance `radius` from the centre (bisection).
+  function angleFor(radius) {
+    var lo = 0, hi = 44;
+    for (var k = 0; k < 30; k++) {
+      var mid = (lo + hi) / 2, p = tipAt(mid);
+      if (Math.hypot(p.x - C.x, p.y - C.y) > radius) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  var current = 0, ready = false;
+  function top(id) { var s = document.getElementById(id); return s.getBoundingClientRect().top + window.scrollY; }
+  function update() {
+    var y = window.scrollY + window.innerHeight * 0.35;
+    var starts = TRACKS.map(function (t) { return top(t.id); });
+    var idx = 0;
+    starts.forEach(function (s, i) { if (s <= y) idx = i; });
+    var end = idx + 1 < starts.length ? starts[idx + 1] : document.documentElement.scrollHeight;
+    var f = Math.min(1, Math.max(0, (y - starts[idx]) / (end - starts[idx])));
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) { idx = TRACKS.length - 1; f = 1; }
+    if (idx !== current) {
+      TRACKS[current].el.classList.remove("is-active");
+      current = idx;
+    }
+    TRACKS[idx].el.classList.add("is-active");
+    nowTitle.textContent = TRACKS[idx].short;
+    var outer = OUTER - idx * W;
+    if (ready) arm.style.transform = "rotate(" + angleFor(outer - 4 - f * (W - 8)).toFixed(2) + "deg)";
+    var compact = window.scrollY > 120 || window.innerWidth <= 900;
+    deck.classList.toggle("is-compact", compact);
+    if (!compact) close();
+  }
+  function setScale() {   // the compact record is about 150 px wide (smaller on phones)
+    var base = parseFloat(getComputedStyle(deck).width);
+    var target = window.innerWidth <= 640 ? 92 : window.innerWidth <= 900 ? 118 : 150;
+    deck.style.setProperty("--s", (target / base).toFixed(3));
+  }
+
+  function open() { deck.classList.add("is-open"); scrim.classList.add("on"); }
+  function close() { deck.classList.remove("is-open"); scrim.classList.remove("on"); }
+  document.getElementById("deck-open").addEventListener("click", open);
+  scrim.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+
+  var ticking = false;
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(function () { update(); ticking = false; }); } }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", function () { setScale(); update(); });
+  setScale();
+  update();
+
+  // The one staged moment: the arm swings in from its rest and drops onto the record.
+  if (reduce) { ready = true; update(); }
+  else setTimeout(function () {
+    ready = true;
+    arm.classList.add("is-dropping");
+    update();
+    setTimeout(function () { arm.classList.remove("is-dropping"); }, 1700);
+  }, 500);
+})();
+
+/* =====================================================================
+   2. The timeline in "Flip the record" (positions from the real dates)
+   ===================================================================== */
+(function () {
+  var from = 1955, to = 2027, span = to - from;
+  function pct(y) { return ((y - from) / span * 100).toFixed(2) + "%"; }
+  function place(id, a, b) { var e = document.getElementById(id); e.style.left = pct(a); e.style.width = ((b - a) / span * 100).toFixed(2) + "%"; }
+  place("tl-bb", 1958 + 7 / 12, 2021 + 10 / 12);      // Aug 1958 to Nov 2021
+  place("tl-sp", 2023 + 9.5 / 12, 2025 + 5.4 / 12);   // 18 Oct 2023 to 11 Jun 2025
+  var axis = document.getElementById("tl-axis");
+  [1960, 1980, 2000, 2020].forEach(function (y) {
+    var s = document.createElement("span"); s.style.left = pct(y); s.textContent = y; axis.appendChild(s);
+  });
+})();
+
+/* =====================================================================
+   3. String of lights on the winter panel (decoration)
+   ===================================================================== */
+(function () {
+  var svg = document.getElementById("lights");
+  var colours = ["#ff5c5c", "#ffd166", "#1db954", "#6fb7ff"];
+  function draw() {
+    var w = svg.clientWidth || 1200, step = 64, n = Math.ceil(w / step) + 1, d = "M0,6", bulbs = "";
+    for (var i = 0; i < n; i++) {
+      var x0 = i * step, x1 = x0 + step, xm = x0 + step / 2;
+      d += " Q" + xm + ",30 " + x1 + ",6";
+      var by = 18.5;
+      bulbs += '<g transform="translate(' + xm + ' ' + by + ')"><rect x="-2.5" y="-3" width="5" height="5" fill="#556"/>' +
+        '<ellipse cx="0" cy="7" rx="4.6" ry="7" fill="' + colours[i % 4] + '"/>' +
+        '<ellipse cx="0" cy="7" rx="11" ry="13" fill="' + colours[i % 4] + '" opacity=".16"/></g>';
+    }
+    svg.setAttribute("viewBox", "0 0 " + w + " 40");
+    svg.innerHTML = '<path d="' + d + '" fill="none" stroke="#3a4660" stroke-width="1.5"/>' + bulbs;
+  }
+  draw();
+  window.addEventListener("resize", draw);
+})();
+
+/* =====================================================================
+   4. Charts (data and styling come from visuals/site_charts.js)
+   ===================================================================== */
+(function () {
+  var FIGS = window.BYTEME_FIGS || {};
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var BASE = { responsive: true, displaylogo: false, displayModeBar: false, scrollZoom: false };
+  var EXTRA = {
+    fig4: { displayModeBar: "hover", modeBarButtonsToRemove: ["select2d", "lasso2d", "toImage"], topojsonURL: "visuals/topojson/" }
+  };
+  var drawn = {};
+
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function fail(node, id) {
+    node.classList.add("loading");
+    node.textContent = "This chart could not load (plotly.js did not arrive). The data is in the data/ folder of the repository.";
+  }
+
+  function render(node) {
+    var id = node.getAttribute("data-fig");
+    if (drawn[id]) return;
+    drawn[id] = true;
+    var fig = FIGS[id];
+    if (!fig || !window.Plotly) return fail(node, id);
+    var data = copy(fig.data), layout = copy(fig.layout);
+    if (window.innerWidth < 640) shrink(id, layout, data);
+    if (id === "fig3" && fig.animate && !reduce) {          // start from the 1990-2004 positions
+      data[fig.animate.trace].x = fig.animate.from.slice();
+      setMoves(layout.annotations, false);
+    }
+    var cfg = Object.assign({}, BASE, EXTRA[id] || {});
+    Plotly.newPlot(node, data, layout, cfg).then(function () {
+      if (id === "fig3" && fig.animate && !reduce) watchSplit(node, fig);
+      if (id === "fig4") wireMap(node, fig);
+    });
+  }
+
+  // Smaller screens: tighter margins and shorter labels so nothing collides.
+  function shrink(id, layout, data) {
+    layout.font.size = 12;
+    if (layout.annotations) layout.annotations = layout.annotations.filter(function (a) { return a.name !== "wide"; });
+    if (id === "fig4") data.forEach(function (t) { if (t.colorbar) { t.colorbar.len = 0.6; t.colorbar.title.font.size = 11; } });
+    if (id === "fig6") data.forEach(function (t) {   // long song titles: keep the start and the count
+      if (t.type === "bar") t.text = t.text.map(function (s) {
+        var cut = s.lastIndexOf(" · "), title = s.slice(0, cut);
+        return (title.length > 24 ? title.slice(0, 22) + "…" : title) + s.slice(cut);
+      });
+    });
+    if (layout.height && id !== "spark") layout.height = Math.round(layout.height * (id === "fig4" ? 0.62 : id === "fig6" ? 1.0 : 0.92));   // same factors as SHRINK below
+    if (id === "fig3") { layout.margin.l = 84; }
+    if (id === "fig5" || id === "fig1" || id === "fig2") {
+      (layout.annotations || []).forEach(function (a) { if (a.font) a.font.size = 11; });
+    }
+    if (layout.xaxis && layout.xaxis.title) layout.xaxis.title.font.size = 12;
+    if (layout.yaxis && layout.yaxis.title) layout.yaxis.title.font.size = 12;
+  }
+
+  function setMoves(annotations, on) {
+    (annotations || []).forEach(function (a) { if (a.name === "move") a.visible = on; });
+  }
+
+  // Figure 3: when the chart comes into view, the 2015-2020 dots slide away from
+  // the 1990-2004 positions, so the reader watches the chart pull apart.
+  function split(node, fig) {
+    var to = fig.animate.to;
+    return Plotly.animate(node, { data: [{ x: to }], traces: [fig.animate.trace] },
+      { transition: { duration: 1300, easing: "cubic-in-out" }, frame: { duration: 1300, redraw: false } })
+      .then(function () {
+        var upd = {};
+        node.layout.annotations.forEach(function (a, i) { if (a.name === "move") upd["annotations[" + i + "].visible"] = true; });
+        return Plotly.relayout(node, upd);
+      });
+  }
+  function watchSplit(node, fig) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { io.disconnect(); setTimeout(function () { split(node, fig); }, 250); }
+    }, { threshold: 0.6 });
+    io.observe(node);
+    document.getElementById("replay3").addEventListener("click", function () {
+      var upd = { };
+      node.layout.annotations.forEach(function (a, i) { if (a.name === "move") upd["annotations[" + i + "].visible"] = false; });
+      Plotly.relayout(node, upd).then(function () {
+        return Plotly.restyle(node, { x: [fig.animate.from.slice()] }, [fig.animate.trace]);
+      }).then(function () { setTimeout(function () { split(node, fig); }, 200); });
+    });
+  }
+
+  // Figure 4: two buttons switch between the two views of the map.
+  function wireMap(node, fig) {
+    var buttons = document.querySelectorAll("#fig-4 [data-view]");
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var view = b.getAttribute("data-view");
+        Plotly.restyle(node, { visible: fig.views[view] });
+        buttons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      });
+    });
+  }
+
+  var nodes = Array.prototype.slice.call(document.querySelectorAll(".chart[data-fig]"));
+  // Reserve each chart's height before it is drawn, so the page does not jump while
+  // charts load (and a click on the record lands on the right section).
+  var small = window.innerWidth < 640;
+  var SHRINK = { fig4: 0.62, fig6: 1.0, spark: 1.0 };
+  nodes.forEach(function (n) {
+    var f = FIGS[n.getAttribute("data-fig")];
+    if (f && f.layout.height) {
+      var k = small ? (SHRINK[n.getAttribute("data-fig")] || 0.92) : 1;
+      n.style.minHeight = Math.round(f.layout.height * k) + "px";
+    }
+  });
+  if (!("IntersectionObserver" in window)) { nodes.forEach(render); return; }
+  var lazy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { lazy.unobserve(e.target); render(e.target); } });
+  }, { rootMargin: "400px 0px" });
+  nodes.forEach(function (n) { lazy.observe(n); });
+  if (!document.getElementById("replay3")) return;
+  if (reduce) document.getElementById("replay3").hidden = true;
+})();
+</script>
+</body>
+</html>
